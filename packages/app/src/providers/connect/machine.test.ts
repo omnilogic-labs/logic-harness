@@ -511,3 +511,21 @@ test("Back while the form opens the browser ignores the late result", () => {
     transitionProviderConnect(back.state, { type: "form.browser.opened", attempt: 1, browser: 1, opened: true }).state,
   ).toBe(back.state)
 })
+
+test("retry a missing sign-in method without accepting stale catalog reads", () => {
+  const failed = replay([{ type: "integration.unavailable", attempt: 0, error: "Try again" }])
+
+  expect(selectProviderConnectView(failed.state)).toMatchObject({ screen: "failed", error: "Try again" })
+
+  const retry = replay([{ type: "retry" }], failed.state)
+
+  expect(retry.effects).toEqual([{ type: "load", attempt: 1 }])
+  expect(replay([loaded([key])], retry.state).state).toBe(retry.state)
+
+  const live = replay(
+    [{ type: "integration.loaded", catalog: { methods: [oauth] }, manual: false, attempt: 1 }],
+    retry.state,
+  )
+
+  expect(live.effects).toEqual([expect.objectContaining({ type: "start", method: oauth })])
+})

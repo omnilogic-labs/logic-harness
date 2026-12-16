@@ -12,7 +12,7 @@ stage=$(mktemp -d "$PWD/dist/.desk-XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 name=logic-desk-linux-x64
 
-export OPENCODE_VERSION="$(bun -p 'require("./package.json").version')-logic.1"
+export OPENCODE_VERSION="$(bun -p 'require("./package.json").version')-logic.2"
 export OPENCODE_CHANNEL=logic OPENCODE_TARGET=linux-x64
 bun run --cwd packages/cli build --single --skip-install --outdir="$stage/build"
 

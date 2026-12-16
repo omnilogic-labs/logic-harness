@@ -172,6 +172,28 @@ export function createComposerModelSelection(input: {
 
   const recent = () => models.recent.list().find(valid)
 
+  const data = useData()
+
+  // Prefer an eligible plan model over the keyless catalog only when no agent, draft,
+  // configured model or recent choice applies. Use the order from the server’s catalog.
+  const planModel = () => {
+    const location = sdk().ref
+    const account = data.location.integration.list(location)?.find((item) => item.id === "openai")?.connections[0]
+
+    if (account?.type !== "credential" || account.method !== "oauth") return
+
+    if (providers.connected().some((item) => item.id !== "opencode" && item.id !== "openai")) return
+
+    const model = data.location.model
+      .list(location)
+      ?.find(
+        (item) =>
+          item.providerID === "openai" && item.enabled && item.status !== "deprecated" && !item.experimental?.speed,
+      )
+
+    if (model) return { providerID: model.providerID, modelID: model.id }
+  }
+
   const fallback = () =>
     providers.connected().flatMap((provider) => {
       const modelID = Object.values(provider.models)[0]?.id
@@ -182,7 +204,7 @@ export function createComposerModelSelection(input: {
   const key = () => {
     if (!configuredModel.ready()) return
 
-    return [prompt.model.current(), input.agent()?.model, configuredModel(), recent(), fallback()].find(
+    return [prompt.model.current(), input.agent()?.model, configuredModel(), recent(), planModel(), fallback()].find(
       (item): item is ModelKey => !!item && valid(item),
     )
   }

@@ -4,6 +4,7 @@ import { timelinePresets } from "@opencode/session-ui/timeline/detail"
 import { draftHref, expectPath, holdRoute, NO_PROVIDER, project, provider, seed, sessionHref, T0 } from "../utils/app"
 import { mockOpenCodeServer } from "../utils/mock-server"
 import {
+  chatGPTFixture,
   mockWorkspace,
   newSessionBaseBranch,
   newSessionLocation,
@@ -87,17 +88,85 @@ test("department examples open editable skill drafts and send only the selected 
     ])
 })
 
-test("new-session project picker and provider tip show keyboard focus", async ({ page }) => {
+const chatGPTLink = (page: Page) => page.getByRole("button", { name: "Connect your ChatGPT account", exact: true })
+
+test("ChatGPT on first launch waits for the sign-in method and skips both pickers", async ({ page, context }) => {
+  const fixture = await chatGPTFixture(page)
+
+  fixture.state.ready = false
+  await mockWorkspace(page, { ...fixture.setup, seed: { usedProjects: { local: [] } } })
+  await page.goto("/")
+  await expect(chatGPTLink(page)).toBeEnabled()
+
+  const tab = context.waitForEvent("page")
+
+  const cold = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/integration/openai")
+
+  await chatGPTLink(page).click()
+  await cold
+  fixture.state.ready = true
+
+  const approval = await tab
+
+  await expect(approval.getByText("Sign in to ChatGPT", { exact: true })).toBeVisible()
+  expect(await approval.evaluate(() => window.opener === null)).toBe(true)
+  expect(fixture.starts).toEqual([
+    { integrationID: "openai", body: expect.objectContaining({ methodID: "chatgpt-token-sharing" }) },
+  ])
+  await expect(page.getByText("Waiting for authorization")).toBeVisible()
+  await expect(page.getByText("OpenAI API key")).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect.poll(() => fixture.cancelled).toEqual(["con_mock_1"])
+  await expect(chatGPTLink(page)).toBeEnabled()
+})
+
+test("ChatGPT recovers from a blocked tab and keeps the draft after approval", async ({ page, context }) => {
+  const fixture = await chatGPTFixture(page)
+
+  const draft = await openDraft(page, fixture.setup)
+
+  await draft.editor.fill("Keep this draft.")
+  await page.evaluate(() => {
+    const open = window.open
+
+    window.open = () => {
+      window.open = open
+
+      return null
+    }
+  })
+  await chatGPTLink(page).click()
+  await expect(page.getByRole("alert")).toContainText("We couldn't open your browser")
+
+  const tab = context.waitForEvent("page")
+
+  await page.getByRole("button", { name: "Open browser", exact: true }).click()
+  await expect((await tab).getByText("Sign in to ChatGPT", { exact: true })).toBeVisible()
+  fixture.state.connected = true
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(chatGPTLink(page)).toHaveCount(0)
+  await expect(draft.editor).toHaveText("Keep this draft.")
+  await expect(page.getByRole("button", { name: /Plan model/ })).toBeVisible()
+  expect(fixture.starts).toHaveLength(1)
+})
+
+test("ChatGPT shortcut stays hidden for an existing connection", async ({ page }) => {
+  const fixture = await chatGPTFixture(page)
+
+  fixture.state.connected = true
+  await openDraft(page, fixture.setup)
+  await expect(page.getByRole("button", { name: /Plan model/ })).toBeVisible()
+  await expect(chatGPTLink(page)).toHaveCount(0)
+  expect(fixture.starts).toEqual([])
+})
+
+test("new-session project picker and ChatGPT sign-in show keyboard focus", async ({ page }) => {
   await openDraft(page, { name: "DraftFocus", provider: NO_PROVIDER })
   await expect(page.getByRole("button", { name: "Session details", exact: true })).toHaveCount(0)
 
   const projectPicker = newSessionLocation(page)
 
-  const tip = page.locator('[data-component="new-session-tip"]')
-
-  const connect = tip.getByRole("button", { name: /Connect an AI account/ })
-
-  const dismiss = tip.getByRole("button", { name: "Dismiss", exact: true })
+  const connect = chatGPTLink(page)
 
   await newSessionWorktree(page).press("Shift+Tab")
   await expect(projectPicker).toBeFocused()
@@ -105,12 +174,10 @@ test("new-session project picker and provider tip show keyboard focus", async ({
   await expect(projectPicker).not.toHaveCSS("transition-property", /\b(all|outline)\b/)
 
   await expect(connect).toBeVisible()
-  await dismiss.press("Shift+Tab")
+  await connect.press("Tab")
+  await page.keyboard.press("Shift+Tab")
   await expect(connect).toBeFocused()
   await expect(connect).toHaveCSS("outline-style", "solid")
-  await page.keyboard.press("Tab")
-  await expect(dismiss).toBeFocused()
-  await expect(dismiss).toHaveCSS("outline-style", "solid")
 })
 
 const tabLink = (page: Page, sessionID: string) =>

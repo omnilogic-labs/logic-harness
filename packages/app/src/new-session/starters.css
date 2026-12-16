@@ -29,11 +29,18 @@
     letter-spacing: -0.015em;
   }
 
+  [data-slot="desk-actions"] {
+    display: flex;
+    gap: 6px 24px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-block-start: 16px;
+  }
+
   [data-action="home-new-session"] {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    margin-block-start: 16px;
     min-height: 44px;
     color: var(--v2-text-text-base);
     font-size: 16px;
@@ -126,8 +133,8 @@
   [data-component="desk-start"] {
     padding-block-start: 10px;
 
-    [data-action="home-new-session"] {
-      margin-block-start: 8px;
+    [data-slot="desk-actions"] {
+      margin-block-start: 10px;
     }
   }
 
@@ -145,6 +152,11 @@
 }
 
 @container (max-width: 550px) {
+  [data-action="connect-chatgpt"] {
+    width: 100%;
+    justify-content: center;
+  }
+
   [data-component="desk-starters"] {
     grid-template-columns: 1fr;
 

@@ -24,6 +24,7 @@ import { Persist, persisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
 import { Schema } from "effect"
 import type { FormField, IntegrationInfo } from "@opencode/client/promise"
+import type { chatGPTBrowser } from "./chatgpt"
 import { createProviderDialogController } from "./controller"
 import { CONSOLE_INTEGRATION, type ProviderDialogBody } from "./dialog-machine"
 import { connectMethods, selectProviderConnectView, type ProviderConnectMethod } from "./machine"
@@ -59,6 +60,7 @@ const NO_CONNECT = selectProviderConnectView({ status: "disposed" })
 
 export const DialogConnectProvider: Component<{
   directory?: string
+  chatgpt?: ReturnType<typeof chatGPTBrowser>
   /** Connects at the server's default Location instead of the current route's directory. */
   defaultLocation?: boolean
   controller?: ReturnType<typeof useProviderConnectController>
@@ -71,6 +73,9 @@ export const DialogConnectProvider: Component<{
   onConnected?: (provider: string) => void
 }> = (props) => {
   const fallback = useProviderConnectController()
+
+  if (props.chatgpt) fallback.select("openai")
+
   const external = props.controller ?? fallback
   const language = useLanguage()
   const dialog = useDialog()
@@ -86,6 +91,7 @@ export const DialogConnectProvider: Component<{
     // A sign-in belongs to the Location where it began, even if the route changes underneath it.
     directory: props.defaultLocation ? undefined : (props.directory ?? decode64(params.dir)),
     standalone: !!props.standalone,
+    chatgpt: props.chatgpt,
     accounts: !!props.accounts,
     selected: external.selected,
     onSelect: external.select,

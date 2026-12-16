@@ -5,7 +5,7 @@ import { createMemo, onMount, Show } from "solid-js"
 import { useLayout } from "@/shell/state/layout"
 import { useSettings } from "@/settings/model"
 import { useProjectNavigation } from "@/shell/project-navigation"
-import { createProviderTip, ProviderTip } from "@/providers/connect/tip"
+import { ConnectChatGPT } from "@/providers/connect/tip"
 import { ServerProvider } from "@/runtime/server/current"
 import { useServers } from "@/runtime/server/registry"
 import { ProjectLanding } from "./projects/landing"
@@ -116,6 +116,7 @@ export function HomeView(props: {
               <HomeProjects projects={props.projects} scroll={scroll} />
             </Show>
             <HomeSessions
+              connect={props.providerTip ? <HomeProviderTip /> : undefined}
               sessions={props.sessions}
               search={props.search}
               scroll={scroll}
@@ -135,9 +136,6 @@ export function HomeView(props: {
             />
           </div>
         </ScrollView>
-        <Show when={props.providerTip}>
-          <HomeProviderTip />
-        </Show>
       </div>
       <div class="hidden shrink-0 px-3 py-2 md:block lg:hidden" classList={{ "!hidden": props.projectScope }}>
         <HomeUtilityNav
@@ -161,24 +159,9 @@ function HomeProviderTip() {
     <Show when={server()} keyed>
       {(conn) => (
         <ServerProvider conn={conn}>
-          <HomeProviderTipContent />
+          <ConnectChatGPT />
         </ServerProvider>
       )}
     </Show>
-  )
-}
-
-function HomeProviderTipContent() {
-  const tip = createProviderTip(() => undefined)
-
-  return (
-    <>
-      <div
-        aria-hidden="true"
-        data-visible={tip.visible()}
-        class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-v2-background-bg-base from-40% to-transparent opacity-0 transition-opacity duration-[250ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] data-[visible=true]:opacity-100 motion-reduce:transition-none"
-      />
-      <ProviderTip tip={tip} />
-    </>
   )
 }

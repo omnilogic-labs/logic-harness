@@ -24,7 +24,7 @@ import {
 import type { useNewSessionLocationDialog } from "@/new-session/location/dialog"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useWorkspaceLocation } from "@/workspaces/location"
-import { createProviderTip, ProviderTip } from "@/providers/connect/tip"
+import { ConnectChatGPT } from "@/providers/connect/tip"
 import { NEW_SESSION_CONTENT_WIDTH } from "@/new-session/layout"
 import { Persist, persisted } from "@/runtime/persistence/storage"
 import { Persistence } from "@/runtime/persistence/schema"
@@ -79,8 +79,17 @@ export function NewSessionView(props: {
           input={props.composer.model.selection.current()?.capabilities.input}
         />
         <div data-scrollable class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 sm:px-6">
-          <div class={`${NEW_SESSION_CONTENT_WIDTH} @container pt-6 pb-3 md:pt-[clamp(20px,calc(50dvh_-_350px),160px)]`}>
+          <div
+            class={`${NEW_SESSION_CONTENT_WIDTH} @container pt-6 pb-3 md:pt-[clamp(20px,calc(50dvh_-_350px),160px)]`}
+          >
             <Welcome />
+            <div class="mb-4 empty:hidden">
+              <ConnectChatGPT
+                directory={sdk().directory}
+                selection={props.composer.model.selection}
+                onDone={props.composer.restoreFocus}
+              />
+            </div>
             <div class="flex flex-col gap-3">
               <div data-slot="new-session-composer" class="flex flex-col gap-1">
                 <div class="relative z-10">
@@ -116,17 +125,9 @@ export function NewSessionView(props: {
             </Show>
           </div>
         </div>
-        <NewSessionTips selection={props.composer.model.selection} onDone={props.composer.restoreFocus} />
       </div>
     </div>
   )
-}
-
-function NewSessionTips(props: { selection: ComposerModel["model"]["selection"]; onDone: () => void }) {
-  const sdk = useWorkspaceLocation()
-  const tip = createProviderTip(() => sdk().directory)
-
-  return <ProviderTip tip={tip} selection={props.selection} onDone={props.onDone} />
 }
 
 // Keeps as many leading segments as fit, then "…/", then the last two segments. The cut always lands on a slash.

@@ -96,6 +96,7 @@ export type ProviderCatalogSnapshot = {
   readonly hasModels: boolean
   /** The provider's model to select right after sign-in instead of opening the models step. */
   readonly signInModel?: ModelChoice
+  readonly keepSelection?: boolean
 }
 
 export type ModelChoice = { readonly providerID: string; readonly modelID: string; readonly variant?: string }
@@ -410,7 +411,7 @@ function selectBody(
 
   if (!connect) return { kind: "busy" }
 
-  if (connect.status === "failed") return { kind: "failed" }
+  if (connect.screen === "failed") return { kind: "failed" }
 
   if (step.kind === "claude") {
     const phase = step.phase.status
@@ -742,6 +743,12 @@ function connectTransition(
   // The picker only lists the newest model per family by default, which hides most of what a new connection
   // just unlocked. Show everything the connected integration offers.
   const reveal: ProviderDialogEffect[] = [...notify, { type: "models.reveal", provider: state.provider }]
+
+  if (catalog?.keepSelection)
+    return {
+      state: { ...notified, chatgptWelcome: false, completed: true, closed: true },
+      effects: [...reveal, { type: "toast.connected", provider: state.provider }, { type: "dialog.close" }],
+    }
 
   if (catalog?.signInModel)
     return {

@@ -1,110 +1,61 @@
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Icon } from "@opencode/ui/icon"
-import { Tooltip } from "@opencode/ui/tooltip"
-import { Schema } from "effect"
-import { createMemo, createSignal, Show, type Accessor } from "solid-js"
+import { ProviderIcon } from "@opencode/ui/provider-icon"
+import { Show } from "solid-js"
 import { useProviders } from "@/providers/catalog/providers"
 import type { ModelSelection } from "@/providers/models/selection"
 import { useLanguage } from "@/runtime/i18n/language"
-import { Persistence } from "@/runtime/persistence/schema"
-import { Persist, persisted } from "@/runtime/persistence/storage"
-import { createPresence } from "@/runtime/presence"
+import { usePlatform } from "@/runtime/platform/platform"
+import { showToast } from "@/shell/notifications/toast"
+import { chatGPTBrowser } from "./chatgpt"
 
-const dismissalDuration = 30 * 24 * 60 * 60 * 1000
-
-export const ProviderTipSchema = Persistence.struct({
-  dismissedAt: Schema.Finite,
-})
-
-// Undefined directory reads the server's default Location.
-export function createProviderTip(directory: Accessor<string | undefined>) {
-  const providers = useProviders(directory)
-
-  const [state, setState, , ready] = persisted(Persist.global("new-session.provider-tip"), ProviderTipSchema, {
-    dismissedAt: 0,
-  })
-
-  return {
-    directory,
-    visible: createMemo(
-      () => ready() && providers.anyConnection() === false && Date.now() - state.dismissedAt >= dismissalDuration,
-    ),
-    dismiss: () => setState("dismissedAt", Date.now()),
-  }
-}
-
-export function ProviderTip(props: {
-  tip: ReturnType<typeof createProviderTip>
-  selection?: ModelSelection
-  onDone?: () => void
-}) {
+export function ConnectChatGPT(props: { directory?: string; selection?: ModelSelection; onDone?: () => void }) {
+  const providers = useProviders(() => props.directory)
   const language = useLanguage()
+  const platform = usePlatform()
   const dialog = useDialog()
-  const [ref, setRef] = createSignal<HTMLDivElement>()
-
-  const presence = createPresence({
-    show: props.tip.visible,
-    element: () => ref() ?? null,
-  })
 
   const open = () => {
-    if (!props.tip.visible()) return
-    const directory = props.tip.directory()
+    if (providers.anyConnection() !== false) return
 
-    void import("@/providers/connect/dialog").then(({ DialogConnectProvider }) => {
-      void dialog.show(() => (
-        <DialogConnectProvider
-          directory={directory}
-          defaultLocation={directory === undefined}
-          selection={props.selection}
-          onDone={props.onDone}
-        />
-      ))
-    })
-  }
+    const directory = props.directory
 
-  const dismiss = () => {
-    if (!props.tip.visible()) return
-    props.tip.dismiss()
+    const chatgpt = chatGPTBrowser(platform, language.t("desk.chatgpt.opening"))
+
+    void import("./dialog")
+      .then(({ DialogConnectProvider }) =>
+        dialog.show(
+          () => (
+            <DialogConnectProvider
+              chatgpt={chatgpt}
+              standalone
+              directory={directory}
+              defaultLocation={directory === undefined}
+              selection={props.selection}
+              onDone={props.onDone}
+            />
+          ),
+          chatgpt.close,
+        ),
+      )
+      .catch(() => {
+        chatgpt.close()
+        showToast({ variant: "error", title: language.t("desk.chatgpt.unavailable") })
+      })
   }
 
   return (
-    <Show when={presence.present()}>
-      <div class="pointer-events-none relative flex shrink-0 justify-center px-10 py-4">
-        <div
-          ref={setRef}
-          data-component="new-session-tip"
-          data-visible={props.tip.visible()}
-          class="group/new-session-tip pointer-events-auto relative flex h-6 max-w-full items-center transition-[opacity,transform] duration-[250ms] ease-[cubic-bezier(0.215,0.61,0.355,1)] motion-reduce:transition-none"
-          classList={{ "data-[visible=false]:animate-out fade-out slide-out-to-bottom-4": true }}
-        >
-          <button
-            type="button"
-            class="flex h-6 min-w-0 items-center rounded-[4px] pl-1.5 text-[13px] leading-text-compact tracking-[-0.04px] text-v2-text-text-faint transition-[background-color,color] duration-150 ease-in-out hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-muted"
-            onClick={open}
-          >
-            <span class="truncate">{language.t("home.providerTip")}</span>
-            <span class="flex size-6 shrink-0 items-center justify-center" aria-hidden="true">
-              <Icon name="chevron-down" class="-rotate-90" />
-            </span>
-          </button>
-          <Tooltip
-            class="hover-reveal absolute left-full top-0 flex h-6 w-7 items-center justify-end delay-0 duration-0 group-hover/new-session-tip:delay-[250ms] group-hover/new-session-tip:duration-150 group-hover/new-session-tip:opacity-100 focus-within:delay-0 focus-within:duration-0 focus-within:opacity-100"
-            placement="top"
-            openDelay={800}
-            value={language.t("common.dismiss")}
-          >
-            <button
-              type="button"
-              class="flex size-6 items-center justify-center rounded-[4px] text-v2-icon-icon-muted transition-[background-color,color] duration-150 ease-in-out hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-icon-icon-base"
-              aria-label={language.t("common.dismiss")}
-              onClick={dismiss}
-            >
-              <Icon name="close" />
-            </button>
-          </Tooltip>
-        </div>
-      </div>
+    <Show when={providers.anyConnection() === false}>
+      <button
+        type="button"
+        data-action="connect-chatgpt"
+        class="inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-lg bg-v2-text-text-base px-4 py-2 text-start text-[15px] font-[530] leading-5 tracking-[-0.02em] text-v2-background-bg-base transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--desk-orange)]"
+        onClick={open}
+      >
+        <ProviderIcon id="openai" class="!size-5 shrink-0" aria-hidden="true" />
+        {language.t("desk.chatgpt.connect")}
+        <Icon name="outline-arrow-up-right" size="large" />
+      </button>
     </Show>
   )
 }
