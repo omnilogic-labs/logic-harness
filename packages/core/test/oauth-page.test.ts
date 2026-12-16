@@ -6,7 +6,8 @@ describe("OauthCallbackPage", () => {
     const html = OauthCallbackPage.cancelled({ provider: "Poe" })
 
     expect(html).toContain("Authorization cancelled")
-    expect(html).toContain("You didn't connect OpenCode to Poe.")
+    expect(html).toContain("<title>Authorization cancelled · Desk by Logic</title>")
+    expect(html).toContain("You didn't connect Desk to Poe.")
     expect(html).toContain('data-status="cancelled"')
     expect(html).not.toContain("Authorization failed")
     expect(html).not.toContain("<script>")
