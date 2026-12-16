@@ -117,17 +117,16 @@ describe("OptimizePlugin", () => {
         cases,
         ([id, expected]) => {
           const event = context(id)
-          return hooks
-            .trigger("session", "context", event)
-            .pipe(
-              Effect.tap(() =>
-                Effect.sync(() =>
-                  expect(event.system.map((part) => part.text)).toEqual([
-                    SessionSystemPrompt.render(expected, Object.keys(event.tools)),
-                  ]),
-                ),
-              ),
-            )
+          return hooks.trigger("session", "context", event).pipe(
+            Effect.tap(() =>
+              Effect.sync(() => {
+                expect(event.system.map((part) => part.text)).toEqual([
+                  SessionSystemPrompt.render(expected, Object.keys(event.tools)),
+                ])
+                expect(event.system[0].text).toContain("Desk by Logic")
+              }),
+            ),
+          )
         },
         { discard: true },
       )
