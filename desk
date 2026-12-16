@@ -1,0 +1,24 @@
+#!/bin/sh
+# Shared entry point for the terminal and the local web server.
+set -eu
+unset CDPATH
+root=$(cd -- "$(dirname -- "$0")" && pwd -P)
+
+umask 077
+home=${LOGIC_HOME:-"$HOME/.local/share/logic-desk/terminal"}
+mkdir -p -- "$home"
+home=$(cd -- "$home" && pwd -P)
+
+# Never adopt the password, profile or persistent terminal handoff of another instance.
+unset OPENCODE_PASSWORD OPENCODE_SERVER_PASSWORD OPENCODE_TEST_HOME OPENCODE_PTY_HANDOFF
+unset OPENCODE_CONFIG OPENCODE_CONFIG_DIR OPENCODE_CONFIG_CONTENT OPENCODE_SSH_ASKPASS_PORT
+export LOGIC_DESK_HOME="$home" OPENCODE_DB=desk.db OPENCODE_DISABLE_AUTOUPDATE=1
+
+if [ -x "$root/libexec/desk" ]; then
+  exec "$root/libexec/desk" "$@"
+fi
+if [ ! -d "$root/packages/cli/node_modules" ]; then
+  echo "In a source checkout, run bun install --frozen-lockfile first. In a download, keep the whole archive together." >&2
+  exit 1
+fi
+exec bun --no-env-file --config=/dev/null "$root/packages/cli/script/desk.ts" "$@"
