@@ -20,7 +20,7 @@ env:
 jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || github.event.created
-    name: Build and test ${{ matrix.archive }}
+    name: ${{ matrix.cross && 'Cross-compile' || 'Build and launch' }} ${{ matrix.archive }}
     permissions:
       contents: read
     strategy:
@@ -31,12 +31,13 @@ jobs:
             artifact: desk-windows
             bun: windows-x64-baseline
             archive: logic-desk-windows-x64.zip
-          - runner: macos-15
-            artifact: native-macos-arm64
-            bun: darwin-aarch64
+          - runner: macos-26-intel
+            cross: arm64
+            artifact: macos-arm64
+            bun: darwin-x64-baseline
             archive: logic-desk-macos-arm64.zip
           - runner: macos-26-intel
-            artifact: native-macos-x64
+            artifact: macos-x64
             bun: darwin-x64-baseline
             archive: logic-desk-macos-x64.zip
           - runner: ubuntu-24.04
@@ -83,9 +84,19 @@ jobs:
           bun-download-url: https://github.com/oven-sh/bun/releases/download/bun-v${{ steps.version.outputs.bun }}/bun-${{ matrix.bun }}.zip
           no-cache: true
 
-      - run: bun install --frozen-lockfile
-      - run: bun run pack:desk
+      - name: Cross-compile for Apple silicon on Intel
+        if: matrix.cross == 'arm64'
+        shell: bash
+        run: |
+          bun install --frozen-lockfile --os=darwin --cpu='*'
+          LOGIC_MAC_ARCH=arm64 bun run pack:desk
+
+      - if: matrix.cross != 'arm64'
+        run: bun install --frozen-lockfile
+      - if: matrix.cross != 'arm64'
+        run: bun run pack:desk
       - name: Test the extracted CLI and browser launcher
+        if: matrix.cross != 'arm64'
         run: node script/smoke-desk-release.mjs dist/${{ matrix.archive }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -99,20 +110,22 @@ jobs:
           retention-days: 1
 
   combine-mac:
-    name: Combine both Mac builds into one download
+    name: Verify both Mac builds and launch the combined download on Intel
     needs: build
     runs-on: macos-26-intel
     permissions:
       contents: read
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - *checkout
+      - *node
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: native-macos-*
+          pattern: macos-*
           merge-multiple: true
           path: dist
       - run: ./script/combine-desk-macos.sh
+      - run: node script/smoke-desk-release.mjs dist/logic-desk-macos.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desk-macos
@@ -123,30 +136,10 @@ jobs:
           compression-level: 0
           retention-days: 1
 
-  test-mac:
-    name: Test the Mac download on ${{ matrix.runner }}
-    needs: combine-mac
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, macos-26-intel]
-    runs-on: ${{ matrix.runner }}
-    permissions:
-      contents: read
-    timeout-minutes: 10
-    steps:
-      - *checkout
-      - *node
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: desk-macos
-          path: dist
-      - run: node script/smoke-desk-release.mjs dist/logic-desk-macos.zip
-
   dry-run:
     name: Verify downloads without publishing
     if: github.event_name == 'workflow_dispatch'
-    needs: [build, test-mac]
+    needs: [build, combine-mac]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -170,7 +163,7 @@ jobs:
 
   publish:
     if: github.repository == 'omnilogic-labs/logic-harness' && github.event_name == 'push' && github.ref_type == 'tag' && github.event.created
-    needs: [build, test-mac]
+    needs: [build, combine-mac]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
