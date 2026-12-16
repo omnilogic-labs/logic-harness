@@ -1,15 +1,4 @@
-import {
-  For,
-  Show,
-  createEffect,
-  createMemo,
-  createRenderEffect,
-  createSignal,
-  on,
-  onCleanup,
-  type Accessor,
-  type JSX,
-} from "solid-js"
+import { For, Show, createEffect, createMemo, createRenderEffect, createSignal, on, onCleanup, type Accessor, type JSX } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createMediaQuery } from "@solid-primitives/media"
 import { createEventListener } from "@solid-primitives/event-listener"
@@ -18,7 +7,7 @@ import { Tabs } from "@opencode/ui/tabs"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Icon } from "@opencode/ui/icon"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
-import { Mark } from "@/brand"
+import { Mark } from "@opencode/ui/logo"
 import { Keybind } from "@opencode/ui/keybind"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { Menu } from "@opencode/ui/menu"
@@ -457,9 +446,7 @@ export function PaneTabs(props: {
                 <div class="relative pt-2 flex-1 min-h-0 overflow-hidden">
                   <div class="h-full px-6 pb-42 -mt-4 flex flex-col items-center justify-center text-center gap-6">
                     <Mark class="w-14 opacity-10" />
-                    <div class="text-14-regular text-text-weak max-w-56">
-                      {language.t("session.files.selectToOpen")}
-                    </div>
+                    <div class="text-14-regular text-text-weak max-w-56">{language.t("session.files.selectToOpen")}</div>
                   </div>
                 </div>
               }
@@ -628,7 +615,10 @@ function AddMenu(props: {
 }
 
 /** The flat launcher card stack shown in the empty 0-tab side panel. */
-function Launchers(props: { items: readonly SessionPanelMenuEntry[]; onChoose: (key: string) => void }): JSX.Element {
+function Launchers(props: {
+  items: readonly SessionPanelMenuEntry[]
+  onChoose: (key: string) => void
+}): JSX.Element {
   const keys = createMemo(() => props.items.map((entry) => entry.key), [], { equals: same })
   const byKey = createMemo(() => new Map(props.items.map((entry) => [entry.key, entry.item])))
 
@@ -662,7 +652,9 @@ function LauncherRow(props: { item: SessionPanelMenuItem; onChoose: () => void }
       }}
     >
       <span class="flex min-w-0 items-center gap-2 text-[13px] font-[440] leading-[var(--line-height-compact)] tracking-[-0.04px]">
-        <Show when={props.item.icon}>{(icon) => <Icon name={icon()} class="text-v2-icon-icon-muted" />}</Show>
+        <Show when={props.item.icon}>
+          {(icon) => <Icon name={icon()} class="text-v2-icon-icon-muted" />}
+        </Show>
         <span class="shrink-0 text-v2-text-text-base">{props.item.title}</span>
         <Show when={props.item.description}>
           {(description) => <span class="truncate text-v2-text-text-muted">{description()}</span>}

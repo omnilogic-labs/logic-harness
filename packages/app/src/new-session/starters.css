@@ -19,7 +19,7 @@
 
 [data-component="desk-start"] {
   container-type: inline-size;
-  padding: 24px 12px 84px 0;
+  padding: 24px 12px 12px 0;
   color: var(--v2-text-text-base);
   line-height: var(--line-height-base);
 
@@ -30,7 +30,37 @@
   }
 
   [data-action="home-new-session"] {
-    margin-block-start: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-block-start: 16px;
+    min-height: 44px;
+    color: var(--v2-text-text-base);
+    font-size: 16px;
+    font-weight: 580;
+    letter-spacing: -0.025em;
+    cursor: pointer;
+    border-radius: 6px;
+
+    > span {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #e34618;
+      color: white;
+      transition: background-color 140ms ease-out;
+    }
+
+    &:is(:hover, :focus-visible) > span {
+      background-color: #bf3811;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--desk-orange);
+      outline-offset: 4px;
+    }
   }
 }
 
@@ -92,14 +122,36 @@
   }
 }
 
+@media (max-width: 767px), (max-height: 780px) {
+  [data-component="desk-start"] {
+    padding-block-start: 10px;
+
+    [data-action="home-new-session"] {
+      margin-block-start: 8px;
+    }
+  }
+
+  [data-component="desk-welcome"] h1 {
+    margin-block: 12px;
+  }
+
+  [data-component="desk-starters"] {
+    margin-block-start: 14px;
+
+    button {
+      min-height: 44px;
+    }
+  }
+}
+
 @container (max-width: 550px) {
   [data-component="desk-starters"] {
     grid-template-columns: 1fr;
 
     button {
       grid-template-columns: 22px 1fr auto;
-      min-height: 58px;
-      padding-block: 8px;
+      min-height: 56px;
+      padding-block: 7px;
       font-size: 13px;
     }
 

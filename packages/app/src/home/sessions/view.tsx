@@ -1060,15 +1060,12 @@ function HomeSessionsEmpty(props: {
         {(start) => (
           <>
             <p>{props.language.t("desk.introduction")}</p>
-            <Button
-              data-action="home-new-session"
-              variant="contrast"
-              size="large"
-              icon="edit"
-              onClick={() => start()()}
-            >
+            <button type="button" data-action="home-new-session" onClick={() => start()()}>
+              <span aria-hidden="true">
+                <Icon name="plus" size="large" />
+              </span>
               {props.language.t("command.session.new")}
-            </Button>
+            </button>
             <Starters skills={props.skills} onSelect={start()} />
           </>
         )}

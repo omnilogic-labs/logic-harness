@@ -72,14 +72,14 @@ export function NewSessionView(props: {
       <div
         data-component="new-session"
         data-focus-scope
-        class="relative isolate flex-1 min-h-0 overflow-hidden rounded-[10px] bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
+        class="relative isolate flex flex-col flex-1 min-h-0 overflow-hidden rounded-[10px] bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]"
       >
         <ComposerDropzone
           active={props.composer.state.drag === "active"}
           input={props.composer.model.selection.current()?.capabilities.input}
         />
-        <div data-scrollable class="absolute inset-0 flex flex-col items-center overflow-y-auto px-4 sm:px-6">
-          <div class={`${NEW_SESSION_CONTENT_WIDTH} @container pt-[clamp(24px,calc(50dvh_-_340px),160px)] pb-20`}>
+        <div data-scrollable class="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-4 sm:px-6">
+          <div class={`${NEW_SESSION_CONTENT_WIDTH} @container pt-6 pb-3 md:pt-[clamp(20px,calc(50dvh_-_350px),160px)]`}>
             <Welcome />
             <div class="flex flex-col gap-3">
               <div data-slot="new-session-composer" class="flex flex-col gap-1">

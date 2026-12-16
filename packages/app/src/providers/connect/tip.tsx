@@ -70,7 +70,7 @@ export function ProviderTip(props: {
 
   return (
     <Show when={presence.present()}>
-      <div class="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center px-10">
+      <div class="pointer-events-none relative flex shrink-0 justify-center px-10 py-4">
         <div
           ref={setRef}
           data-component="new-session-tip"

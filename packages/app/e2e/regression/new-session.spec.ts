@@ -36,6 +36,7 @@ const submit = (page: Page) => page.locator('[data-action="composer-submit"]')
 
 test("department examples open editable skill drafts and send only the selected skill", async ({ page }) => {
   const prompts: unknown[] = []
+
   const examples = [
     ["hr-interview", "Interview guide", "HR", "Plan an interview"],
     ["design-storefront", "Storefront prototype", "Design", "Prototype a storefront"],
@@ -59,6 +60,7 @@ test("department examples open editable skill drafts and send only the selected 
     onPrompt: ({ body }) => prompts.push(body),
   })
   await page.goto("/")
+
   for (const [id, , team, task] of examples) {
     await page.getByRole("button", { name: `${team} ${task}`, exact: true }).click()
     await expect(editor(page)).toBeFocused()
