@@ -68,6 +68,38 @@ describe("SkillPlugin.Plugin", () => {
     }),
   )
 
+  it.effect("offers six department skills for manual selection with their own practice material", () =>
+    Effect.gen(function* () {
+      const skill = yield* Skill.Service
+      yield* SkillPlugin.Plugin.effect(host()).pipe(
+        Effect.provide(config()),
+        Effect.provide(Flag.testLayer()),
+        Effect.provide(sandboxEnvironment),
+      )
+      const catalog = yield* skill.list()
+      for (const [id, name, example] of [
+        ["hr-interview", "Interview guide", "night shift"],
+        ["design-storefront", "Storefront prototype", "Tide chair"],
+        ["market-brief", "Market brief", "North Mill"],
+        ["marketing-proofs", "Local campaign proofs", "red hood"],
+        ["dispatch-handoff", "Dispatch handoff", "Pine"],
+        ["sales-follow-up", "Follow-up email", "Oak Studio"],
+      ]) {
+        expect(catalog).toContainEqual(
+          expect.objectContaining({
+            id,
+            name,
+            autoinvoke: false,
+            path: `skill://${id}/SKILL.md`,
+            description: expect.any(String),
+          }),
+        )
+        const instructions = yield* skill.instructions(Skill.ID.make(id))
+        expect(instructions).toContain(example)
+      }
+    }),
+  )
+
   it.effect("reports canonical configured plugin sources with existing labels and ordering", () =>
     Effect.gen(function* () {
       const skill = yield* Skill.Service

@@ -16,6 +16,12 @@ import opencodeContent from "./skill/opencode.md" with { type: "text" }
 import reportContent from "./skill/report.md" with { type: "text" }
 import apiContent from "./skill/opencode-api.md" with { type: "text" }
 import { files } from "./skill/opencode/api.js"
+import interview from "./skill/hr-interview.md" with { type: "text" }
+import storefront from "./skill/design-storefront.md" with { type: "text" }
+import brief from "./skill/market-brief.md" with { type: "text" }
+import proofs from "./skill/marketing-proofs.md" with { type: "text" }
+import dispatch from "./skill/dispatch-handoff.md" with { type: "text" }
+import followup from "./skill/sales-follow-up.md" with { type: "text" }
 
 export const OpencodeContent = opencodeContent
 export const ReportContent = reportContent
@@ -24,6 +30,45 @@ export const OpencodeDescription =
   "Use this skill for any question about OpenCode itself, including how OpenCode works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the OpenCode SDK, clients, server, or API, and contributing to the OpenCode codebase. Also use it for OpenCode agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."
 const REPORT_DESCRIPTION =
   "Use when the user wants to report an opencode issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI."
+
+const departments = [
+  {
+    id: "hr-interview",
+    name: "Interview guide",
+    description: "HR · Turn an anonymized application into questions you can trace to exact quotes.",
+    content: interview,
+  },
+  {
+    id: "design-storefront",
+    name: "Storefront prototype",
+    description: "Design · Build a one-product page and try a simulated checkout.",
+    content: storefront,
+  },
+  {
+    id: "market-brief",
+    name: "Market brief",
+    description: "C-Suite · Compare two explanations for a market change against dated sources.",
+    content: brief,
+  },
+  {
+    id: "marketing-proofs",
+    name: "Local campaign proofs",
+    description: "Marketing · Compare crops and headlines for each local placement.",
+    content: proofs,
+  },
+  {
+    id: "dispatch-handoff",
+    name: "Dispatch handoff",
+    description: "Operations · Check two routes against delivery windows and draft a shift handoff.",
+    content: dispatch,
+  },
+  {
+    id: "sales-follow-up",
+    name: "Follow-up email",
+    description: "Sales · Draft a buyer email with one next step and check every commitment.",
+    content: followup,
+  },
+]
 
 export const Plugin = define({
   id: "opencode.skill",
@@ -57,6 +102,18 @@ export const Plugin = define({
           content: reportContent,
         }),
       )
+      for (const item of departments) {
+        editor.add(
+          Skill.Info.make({
+            id: Skill.ID.make(item.id),
+            name: Skill.Name.make(item.name),
+            description: item.description,
+            autoinvoke: false,
+            path: AbsolutePath.make(Skill.uri(item.id, Skill.manifest)),
+            content: item.content,
+          }),
+        )
+      }
     })
   }),
 })
