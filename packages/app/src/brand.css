@@ -1,0 +1,46 @@
+:root {
+  --desk-orange: #c13c1c;
+  --desk-mark: #eb4a1e;
+}
+
+:root[data-color-scheme="dark"] {
+  --desk-orange: #ff8b62;
+  --desk-mark: #ff7040;
+}
+
+:root[data-theme="oc-2"][data-color-scheme="light"] {
+  --v2-background-bg-deep: #f0eee8;
+  --v2-background-bg-base: #f8f7f3;
+  --v2-text-text-base: #1b1a16;
+  --v2-text-text-muted: #504d45;
+}
+
+[data-component="logo-mark"] {
+  width: 18px;
+  height: 18px;
+  color: var(--desk-mark);
+}
+
+[data-component="desk-brand"] {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--v2-text-text-muted);
+  font-size: 14px;
+  letter-spacing: -0.035em;
+  line-height: var(--line-height-base);
+
+  [data-component="logo-mark"] {
+    align-self: center;
+    width: 25px;
+    height: 25px;
+  }
+
+  strong {
+    color: var(--v2-text-text-base);
+    font-size: 28px;
+    font-weight: 650;
+    letter-spacing: -0.065em;
+    line-height: 32px;
+  }
+}

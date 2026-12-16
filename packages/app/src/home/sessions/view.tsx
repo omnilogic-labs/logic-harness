@@ -1,4 +1,6 @@
-import type { SessionInfo } from "@opencode/client/promise"
+import { Starters, Welcome } from "@/new-session/starters"
+import type { Prompt } from "@/composer/state"
+import type { SessionInfo, SkillInfo } from "@opencode/client/promise"
 import { Key } from "@solid-primitives/keyed"
 import {
   children,
@@ -101,7 +103,8 @@ export type HomeSessionsViewProps = {
   searchNoResultsLabel: string
   titleOpacity: (id: HomeSessionGroup["id"]) => number
   isOpenTab: (record: HomeSessionRecord) => boolean
-  onCreateSession: () => void
+  skills?: SkillInfo[]
+  onCreateSession: (parts?: Prompt) => void
   onRetry: () => void
   onOpenSession: (session: SessionInfo, options?: OpenSessionOptions) => void
   onArchiveSession: (session: SessionInfo) => Promise<void>
@@ -257,7 +260,7 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
               size="normal"
               icon="edit"
               class="pointer-events-auto h-7 px-2 [font-weight:530]"
-              onClick={props.onCreateSession}
+              onClick={() => props.onCreateSession()}
             >
               {props.language.t("command.session.new")}
             </Button>
@@ -322,6 +325,7 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
           </Match>
           <Match when={props.listView.status === "ready" && props.groups.length === 0}>
             <HomeSessionsEmpty
+              skills={props.skills}
               onNewSession={props.canCreateSession ? props.onCreateSession : undefined}
               language={props.language}
             />
@@ -1044,30 +1048,29 @@ function HomeSessionProjectName(props: { name: string; search?: boolean }) {
   )
 }
 
-function HomeSessionsEmpty(props: { onNewSession?: () => void; language: ReturnType<typeof useLanguage> }) {
+function HomeSessionsEmpty(props: {
+  onNewSession?: (parts?: Prompt) => void
+  skills?: SkillInfo[]
+  language: ReturnType<typeof useLanguage>
+}) {
   return (
-    <div class="flex min-h-full flex-col items-center gap-4 px-6 pt-[52px] text-center">
-      <div
-        class={`
-          shrink-0 text-[13px] leading-text-compact tracking-[-0.04px]
-          text-v2-text-text-base [font-weight:530]
-        `}
-      >
-        {props.language.t("home.sessions.empty")}
-      </div>
-      <p
-        class={`
-          mb-1 text-center text-[13px] leading-5 tracking-[-0.04px]
-          text-v2-text-text-muted [font-weight:440]
-        `}
-      >
-        {props.language.t("home.sessions.empty.description")}
-      </p>
-      <Show when={props.onNewSession}>
-        {(onNewSession) => (
-          <Button data-action="home-new-session" variant="neutral" size="normal" icon="edit" onClick={onNewSession()}>
-            {props.language.t("command.session.new")}
-          </Button>
+    <div data-component="desk-start">
+      <Welcome />
+      <Show when={props.onNewSession} fallback={<p>{props.language.t("desk.folder")}</p>}>
+        {(start) => (
+          <>
+            <p>{props.language.t("desk.introduction")}</p>
+            <Button
+              data-action="home-new-session"
+              variant="contrast"
+              size="large"
+              icon="edit"
+              onClick={() => start()()}
+            >
+              {props.language.t("command.session.new")}
+            </Button>
+            <Starters skills={props.skills} onSelect={start()} />
+          </>
         )}
       </Show>
     </div>

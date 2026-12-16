@@ -36,6 +36,7 @@ import {
   createDraftComposerState,
   createMemoryComposerState,
   type ComposerState,
+  type Prompt,
   type PromptModel,
 } from "@/composer/state"
 import { appendPrompt, promptLength } from "@/composer/prompt-parts"
@@ -623,11 +624,14 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
         draft: Omit<DraftTab, "type" | "draftID"> & { draftID?: string },
         prompt?: string,
         model?: PromptModel,
-        options?: { selection?: { start: number; end: number } },
+        options?: { selection?: { start: number; end: number }; parts?: Prompt },
       ) {
         const draftID = draft.draftID ?? uuid()
         const tab = { ...draft, type: "draft" as const, draftID }
-        memory.ensure(tabKey(tab), "prompt", () => createDraftComposerState(draftID, { prompt, model }))
+        const composer = memory.ensure(tabKey(tab), "prompt", () =>
+          createDraftComposerState(draftID, { prompt, model }),
+        )
+        if (options?.parts) composer.set(options.parts, promptLength(options.parts))
 
         if (options?.selection) {
           memory.ensure(tabKey(tab), "initial-selection", () => ({ range: options.selection }))

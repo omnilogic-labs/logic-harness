@@ -1,3 +1,5 @@
+import { contact } from "@/product"
+import { Mark } from "@/brand"
 import { createEffect, createMemo, createSignal, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
 import { Portal } from "solid-js/web"
 import { useLocation } from "@solidjs/router"
@@ -405,7 +407,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                       variant="ghost-muted"
                       size="large"
                       class="!w-9 shrink-0"
-                      icon={<Icon name="sessions-stack" />}
+                      icon={<Mark />}
                       state={layout.route().type === "home" ? "pressed" : undefined}
                       onClick={toggleHome}
                       aria-label={homeLabel()}
@@ -831,7 +833,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                 class="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-[6px] px-2 text-[13px] leading-4 text-v2-text-text-base focus-visible:-outline-offset-2 [app-region:no-drag]"
                                 aria-label={language.t("titlebar.tabs")}
                               >
-                                <Show when={currentTab()} fallback={<Icon name="sessions-stack" class="shrink-0" />}>
+                                <Show when={currentTab()} fallback={<Mark class="shrink-0" />}>
                                   {(tab) => (
                                     <span
                                       data-slot="project-avatar-slot"
@@ -918,7 +920,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                         closeMobileTabs()
                                       }}
                                     >
-                                      <Icon name="sessions-stack" />
+                                      <Mark />
                                       {language.t("home.title")}
                                     </button>
                                     <div class="flex items-center gap-1">
@@ -937,7 +939,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                         class="flex h-7 shrink-0 items-center gap-2 rounded-[6px] px-2 text-[13px] leading-4 text-v2-text-text-faint hover:bg-v2-background-bg-layer-02 focus-visible:-outline-offset-2"
                                         onClick={() => {
                                           closeMobileTabs()
-                                          platform.openExternal("https://opencode.ai/desktop-feedback")
+                                          platform.openExternal(contact)
                                         }}
                                       >
                                         <Icon name="help" />

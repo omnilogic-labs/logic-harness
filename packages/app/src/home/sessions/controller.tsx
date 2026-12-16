@@ -1,3 +1,4 @@
+import type { Prompt } from "@/composer/state"
 import type { SessionInfo } from "@opencode/client/promise"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { Button } from "@opencode/ui/button"
@@ -271,7 +272,12 @@ export function createHomeSessionsController(home: HomeController) {
     const ids = new Set(found.map((session) => session.id))
 
     const matches = ctx.data.session
-      .apply(mergeRootSessionIndex(found, ctx.data.session.known().filter((session) => ids.has(session.id))))
+      .apply(
+        mergeRootSessionIndex(
+          found,
+          ctx.data.session.known().filter((session) => ids.has(session.id)),
+        ),
+      )
       .filter((session) => archived || session.time.archived === undefined)
 
     return recordsFor(() => [...matches, ...indexedSessions()])
@@ -279,6 +285,19 @@ export function createHomeSessionsController(home: HomeController) {
 
   const records = createMemo(() => allRecords().slice(0, HOME_SESSION_LIMIT))
   const groups = createMemo(() => groupSessions(records(), language))
+  // The local launcher's workspace is usable before the first project has been added.
+  const directory = createMemo(() => {
+    const ctx = home.server.focusedContext()
+    return home.project.newSession()?.worktree ?? (ctx?.isLocal ? ctx.data.location.default().directory : undefined)
+  })
+  createEffect(() => {
+    const ctx = home.server.focusedContext()
+    if (groups().length || !ctx || ctx.sdk.connection.status() !== "connected") return
+    const folder = directory()
+    if (folder) void ctx.data.location.skill.sync({ directory: folder }).catch(() => undefined)
+    else if (ctx.isLocal) void ctx.data.location.syncInfo().catch(() => undefined)
+  })
+
   const prefetched = new Set<string>()
 
   const location = (record: HomeSessionRecord) => {
@@ -494,7 +513,11 @@ export function createHomeSessionsController(home: HomeController) {
     session: {
       showProjectName: () => !home.project.selected(),
       server: () => home.selection.value().server,
-      canCreate: () => !!home.project.newSession(),
+      canCreate: () => !!directory(),
+      skills: () => {
+        const folder = directory()
+        if (folder) return home.server.focusedContext()?.data.location.skill.list({ directory: folder })
+      },
       lookup: async (sessionID: string, signal?: AbortSignal) => {
         const ctx = home.server.focusedContext()
 
@@ -510,7 +533,13 @@ export function createHomeSessionsController(home: HomeController) {
           resolveProject: ctx.projects.forSession,
         })[0]
       },
-      create: home.project.openNewSession,
+      create: (parts?: Prompt) => {
+        const server = home.selection.value().server
+        const folder = directory()
+        if (!server || !folder) return
+        home.server.focusedContext()?.projects.touch(folder)
+        void tabs.newDraft({ server, directory: folder }, undefined, undefined, { parts })
+      },
       open: (session: SessionInfo, options?: OpenSessionOptions) => {
         const project = homeProjectForSession(session, home.project.list())
         const conn = home.server.focused()

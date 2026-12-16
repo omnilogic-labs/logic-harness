@@ -1,3 +1,4 @@
+import { title } from "@/product"
 import { Title } from "@solidjs/meta"
 import { createEffect, createMemo, Show, Suspense, type ParentProps } from "solid-js"
 import { createStore } from "solid-js/store"
@@ -94,7 +95,7 @@ function SettingsWindowShell(props: ParentProps) {
         "--shell-bottom-inset": "8px",
       }}
     >
-      <Title>{`${language.t("sidebar.settings")} · OpenCode`}</Title>
+      <Title>{`${language.t("sidebar.settings")} · ${title}`}</Title>
       <Show when={customTitlebar()}>
         <header
           data-slot="settings-window-titlebar"

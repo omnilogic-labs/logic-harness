@@ -1,3 +1,4 @@
+import { product, title } from "./src/product.ts"
 import { readFileSync } from "node:fs"
 import type { Plugin } from "vite"
 import manifest from "./manifest.json" with { type: "json" }
@@ -7,17 +8,14 @@ export function icons(channel: string): Plugin {
   const prefix = `icons/${selected}`
 
   const iconFiles = [
-    ...Object.entries({
-      "favicon.ico": "icon.ico",
-      "apple-touch-icon.png": "ios/AppIcon-60x60@3x.png",
-      "web-app-manifest-192x192.png": "android/mipmap-xxxhdpi/ic_launcher.png",
-      "web-app-manifest-512x512.png": "icon.png",
-    }).map(([name, source]) => ({
-      fileName: `${prefix}/${name}`,
-      source: readFileSync(new URL(`../desktop/icons/${selected}/${source}`, import.meta.url)),
-      type: name.endsWith(".ico") ? "image/x-icon" : "image/png",
-    })),
-  ]
+    "favicon.ico",
+    "apple-touch-icon.png",
+    ...new Set(manifest.icons.map((icon) => icon.src.slice(1))),
+  ].map((name) => ({
+    fileName: `${prefix}/${name}`,
+    source: readFileSync(new URL(`./public/${name}`, import.meta.url)),
+    type: name.endsWith(".ico") ? "image/x-icon" : "image/png",
+  }))
 
   // Vite's resolved `base`, such as `/opencode/` for `vite build --base=/opencode/`.
   let base = "/"
@@ -26,6 +24,8 @@ export function icons(channel: string): Plugin {
     fileName: "site.webmanifest",
     source: JSON.stringify({
       ...manifest,
+      name: title,
+      short_name: product,
       id: base,
       start_url: base,
       scope: base,
@@ -57,6 +57,7 @@ export function icons(channel: string): Plugin {
       order: "pre",
       handler(html) {
         return html
+          .replaceAll("%DESK_TITLE%", title)
           .replace("%OPENCODE_FAVICON%", `${base}${prefix}/favicon.ico`)
           .replace("%OPENCODE_APPLE_TOUCH_ICON%", `${base}${prefix}/apple-touch-icon.png`)
       },
