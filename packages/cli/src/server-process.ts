@@ -48,7 +48,8 @@ export const run = Effect.fnUntraced(function* (options: Options) {
 })
 
 const processEffect = Effect.fnUntraced(function* (options: Options) {
-  const browser = process.env.LOGIC_DESK_OPEN === "1"
+  // The POSIX launcher tests stdout itself. On Windows, cmd.exe cannot detect redirected output.
+  const browser = process.env.LOGIC_DESK_OPEN === "1" && (process.platform !== "win32" || process.stdout.isTTY)
   delete process.env.LOGIC_DESK_OPEN
   const inherited = process.env.OPENCODE_PTY_HANDOFF
   delete process.env.OPENCODE_PTY_HANDOFF
