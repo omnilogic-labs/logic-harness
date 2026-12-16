@@ -1,5 +1,5 @@
 #!/bin/sh
-# Combine two tested downloads without rewriting either compiled Bun executable.
+# Combine both Mac builds without rewriting either compiled Bun executable.
 set -eu
 unset CDPATH
 cd "$(dirname "$0")/.."
@@ -31,6 +31,15 @@ chmod 755 "$folder/libexec/desk"
 
 cd "$stage"
 ditto -c -k --keepParent "$name" "$name.zip"
+# Verify that extraction preserves the signed binaries and the launchers that select them.
+ditto -x -k "$name.zip" extracted
+for file in "Start Desk.command" desk logic-desk libexec/desk libexec/desk-arm64 libexec/desk-x64; do
+  if [ ! -x "extracted/$name/$file" ]; then
+    echo "Missing or non-executable file in $name.zip: $file" >&2
+    exit 1
+  fi
+  cmp "$name/$file" "extracted/$name/$file"
+done
 shasum -a 256 "$name.zip" > "$name.zip.sha256"
 mv "$name.zip" "$name.zip.sha256" ..
 echo "Created dist/$name.zip and dist/$name.zip.sha256"
