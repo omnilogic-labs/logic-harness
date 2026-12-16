@@ -19,6 +19,7 @@ import { ServiceRegistration } from "./services/service-registration"
 import { RemoteTunnel } from "./services/remote-tunnel"
 import { WebUi } from "./services/web-ui"
 import { databasePath } from "./database-path"
+import { openUrl } from "./ui/prompt"
 
 export type Mode = "default" | "service" | "stdio"
 
@@ -226,6 +227,7 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
       const url = HttpServer.formatAddress(server.address)
       console.log(options.mode === "stdio" ? JSON.stringify({ url }) : `server listening on ${url}`)
       if (foreground && !environmentPassword) console.log(`server password ${password}`)
+      if (foreground && process.env.LOGIC_DESK_OPEN === "1") yield* openUrl(url)
       return yield* options.mode === "service"
         ? server.shutdown
         : options.mode === "stdio"

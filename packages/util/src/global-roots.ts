@@ -9,6 +9,17 @@ const state = process.env.XDG_STATE_HOME || (home ? path.join(home, ".local", "s
 
 /** The XDG base directories that root opencode's global paths. */
 export function roots(app: string) {
+  // Desk runs in its own profile. Keep the desktop's XDG paths intact for browsers and other tools.
+  const desk = process.env.LOGIC_DESK_HOME
+  if (desk)
+    return {
+      data: path.join(desk, "data"),
+      cache: path.join(desk, "cache"),
+      config: path.join(desk, "config"),
+      state: path.join(desk, "state"),
+      tmp: path.join(desk, "tmp"),
+    }
+
   return {
     data: path.join(data!, app),
     cache: path.join(cache!, app),
