@@ -7,6 +7,7 @@ export { Mark }
 
 export function Brand() {
   const language = useLanguage()
+
   return (
     <div data-component="desk-brand" dir="ltr">
       <Mark />

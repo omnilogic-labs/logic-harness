@@ -285,17 +285,23 @@ export function createHomeSessionsController(home: HomeController) {
 
   const records = createMemo(() => allRecords().slice(0, HOME_SESSION_LIMIT))
   const groups = createMemo(() => groupSessions(records(), language))
+
   // The local launcher's workspace is usable before the first project has been added.
   const directory = createMemo(() => {
     const ctx = home.server.focusedContext()
+
     return home.project.newSession()?.worktree ?? (ctx?.isLocal ? ctx.data.location.default().directory : undefined)
   })
+
   createEffect(() => {
     const ctx = home.server.focusedContext()
+
     if (groups().length || !ctx || ctx.sdk.connection.status() !== "connected") return
     const folder = directory()
-    if (folder) void ctx.data.location.skill.sync({ directory: folder }).catch(() => undefined)
-    else if (ctx.isLocal) void ctx.data.location.syncInfo().catch(() => undefined)
+
+    if (folder) return void ctx.data.location.skill.sync({ directory: folder }).catch(() => undefined)
+
+    if (ctx.isLocal) void ctx.data.location.syncInfo().catch(() => undefined)
   })
 
   const prefetched = new Set<string>()
@@ -516,6 +522,7 @@ export function createHomeSessionsController(home: HomeController) {
       canCreate: () => !!directory(),
       skills: () => {
         const folder = directory()
+
         if (folder) return home.server.focusedContext()?.data.location.skill.list({ directory: folder })
       },
       lookup: async (sessionID: string, signal?: AbortSignal) => {
@@ -536,6 +543,7 @@ export function createHomeSessionsController(home: HomeController) {
       create: (parts?: Prompt) => {
         const server = home.selection.value().server
         const folder = directory()
+
         if (!server || !folder) return
         home.server.focusedContext()?.projects.touch(folder)
         void tabs.newDraft({ server, directory: folder }, undefined, undefined, { parts })

@@ -440,6 +440,7 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
           adapter.kind === "active-session" ? adapter.session().id : undefined,
           sdk().directory,
         )
+
         composerSecrets.clearAttached(key)
       },
       restore: (items) => {
@@ -447,6 +448,7 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
           adapter.kind === "active-session" ? adapter.session().id : undefined,
           sdk().directory,
         )
+
         composerSecrets.restore(key, items)
       },
     },

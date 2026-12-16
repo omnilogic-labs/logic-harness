@@ -628,9 +628,11 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
       ) {
         const draftID = draft.draftID ?? uuid()
         const tab = { ...draft, type: "draft" as const, draftID }
+
         const composer = memory.ensure(tabKey(tab), "prompt", () =>
           createDraftComposerState(draftID, { prompt, model }),
         )
+
         if (options?.parts) composer.set(options.parts, promptLength(options.parts))
 
         if (options?.selection) {

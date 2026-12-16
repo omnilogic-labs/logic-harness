@@ -99,5 +99,19 @@ test("skills link to Console only for virtual skills while signed in, except the
   expect(consoleSkillLink(deploy, undefined, true)).toBe(consoleUrl)
   expect(consoleSkillLink(deploy, workspace, false)).toBeUndefined()
   expect(consoleSkillLink({ id: "deploy", path: "/home/me/.skills/deploy/SKILL.md" }, workspace, true)).toBeUndefined()
-  expect(consoleSkillLink({ id: "report", path: "skill://report/SKILL.md" }, workspace, true)).toBeUndefined()
+
+  for (const id of [
+    "report",
+    "browser",
+    "opencode",
+    "desk",
+    "hr-interview",
+    "design-storefront",
+    "market-brief",
+    "marketing-proofs",
+    "dispatch-handoff",
+    "sales-follow-up",
+  ]) {
+    expect(consoleSkillLink({ id, path: `skill://${id}/SKILL.md` }, workspace, true)).toBeUndefined()
+  }
 })
