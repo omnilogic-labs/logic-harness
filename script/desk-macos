@@ -1,0 +1,9 @@
+#!/bin/sh
+# The terminal and browser launchers both arrive here via an absolute path.
+set -eu
+# A terminal running under Rosetta may report Intel even on Apple silicon.
+if [ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ] ||
+   [ "$(/usr/sbin/sysctl -n sysctl.proc_translated 2>/dev/null)" = 1 ]; then
+  exec "${0%/*}/desk-arm64" "$@"
+fi
+exec "${0%/*}/desk-x64" "$@"
