@@ -3,7 +3,7 @@ import http from "node:http"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import { app, shell } from "electron"
 import { Effect, Path } from "effect"
-import { APP_USER_MODEL_ID } from "../constants"
+import { APP_NAME, APP_USER_MODEL_ID, VERSION } from "../constants"
 import { isCollidingDevShortcut } from "../identity"
 import { DesktopPaths } from "../paths"
 import { getUserShell, loadShellEnv } from "../service/shell-env"
@@ -62,8 +62,17 @@ export const prepareDesktop = Effect.gen(function* () {
   const path = yield* Path.Path
   const paths = yield* DesktopPaths.resolve
 
-  if (app.isPackaged || process.env.OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION !== "1")
-    app.setAsDefaultProtocolClient("opencode")
+  app.setAboutPanelOptions({
+    applicationName: APP_NAME,
+    applicationVersion: VERSION,
+    authors: ["Logic"],
+    credits: "Logic",
+    website: "https://logic.fm",
+    iconPath: path.join(app.isPackaged ? process.resourcesPath : paths.developmentResourcesRoot, "icons", "icon.png"),
+  })
+
+  // Other clients use this callback scheme too. Leave the user's handler alone unless explicitly requested.
+  if (process.env.OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION === "0") app.setAsDefaultProtocolClient("opencode")
   const runFork = Effect.runForkWith(yield* Effect.context())
   setProtocolReporter((level, message, data) =>
     runFork(scoped("protocol", level === "error" ? Effect.logError(message, data) : Effect.logWarning(message, data))),
@@ -74,9 +83,7 @@ export const prepareDesktop = Effect.gen(function* () {
   yield* removeCollidingDevShortcut
 })
 
-// Earlier unpackaged dev runs shared `ai.opencode.desktop.dev`, so Electron's Windows toast
-// activator wrote a Start Menu `Electron.lnk` that shadows the installed OpenCode Dev shortcut and
-// routes notification clicks to bare `electron.exe`. Remove it if it still claims this channel's AUMID.
+// A development Electron shortcut must not intercept notifications for the installed channel.
 const removeCollidingDevShortcut = Effect.gen(function* () {
   if (process.platform !== "win32" || !app.isPackaged) return
 

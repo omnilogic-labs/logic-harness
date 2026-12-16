@@ -1,6 +1,6 @@
-# OpenCode Desktop
+# Desk by Logic
 
-The OpenCode Desktop app, built with Electron.
+This is the Electron shell source. The local Linux release runs in a browser.
 
 ## Development
 
@@ -13,13 +13,13 @@ bun dev
 
 `bun run build` prepares `resources/` (icons, metainfo and the bundled CLI) and builds the app into `out/`.
 `bun run pack` then packages it, unsigned, into `dist/desktop/` at the repository root: a `.app` tarball on macOS,
-the unpacked app on Windows, and AppImage/deb/rpm on Linux. The release workflow signs and notarizes afterwards.
+the unpacked app on Windows, and AppImage/deb/rpm on Linux. Signing and distribution are separate steps.
 
 ```bash
 bun run build && bun run pack
 ```
 
-Both read the same environment as every other release package:
+Both commands read the following environment variables.
 
 | Variable           | Meaning                                                                                                         |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -27,19 +27,18 @@ Both read the same environment as every other release package:
 | `OPENCODE_VERSION` | Version stamped into the app and its packages.                                                                  |
 | `OPENCODE_TARGET`  | `darwin-arm64`, `darwin-x64`, `windows-arm64`, `windows-x64`, `linux-x64`, `linux-arm64`. Defaults to the host. |
 
-The CLI is placed outside `app.asar` in the application's resources directory, and packaging fails if it is missing.
-`bun run build` uses `packages/cli/dist` when that holds the target's CLI. Otherwise `dev` (and `local`, unset or unrecognized)
-downloads the published dev CLI, `beta` downloads the beta CLI, and `prod`/`latest` fail.
+Build the target CLI from this checkout in `packages/cli/dist` before running `bun run build`.
+All desktop channels require that local build. The CLI goes in the application's resources directory,
+alongside the original MIT license. In development, `bun dev` uses the CLI source directly.
+The macOS **Install CLI** action puts the bundled executable at `~/.local/bin/desk`.
 
-`bun dev` is separate from packaging: it uses local renderer/server mode, the dev app identity, and the CLI source by
-default. `bun dev --download-server <version>` instead downloads that CLI version for local development.
+Desk, Desk Beta and Desk Dev use separate desktop profiles named `fm.logic.desk`, `fm.logic.desk.beta`
+and `fm.logic.desk.dev`. They have no native update feed. Browser reloads use the current server.
+The shell accepts the existing `opencode://` protocol. Set `OPENCODE_DESKTOP_DISABLE_PROTOCOL_REGISTRATION=0`
+to ask Electron to claim it on launch.
 
-## Beta channel
-
-Every push to the `beta` branch publishes OpenCode Beta (`ai.opencode.desktop.beta`) as version `0.0.0-beta-<run>` to
-the `beta` update channel. Beta publishes only the desktop app; the CLI and SDK packages ship
-from `dev`. Install it from `https://opencode.ai/update/api/beta/desktop/opencode/<asset>`, for example
-`opencode-desktop-mac-arm64.dmg` or `opencode-desktop-win-x64.exe`. Installed builds update in place on every platform.
+The optional SSH and WSL features manage OpenCode servers on other systems. Their remote installer
+and protocol names refer to that software.
 
 ## Startup benchmark
 
@@ -57,13 +56,11 @@ and `SENTRY_*` environment removed), so it never touches the developer's app, pr
 | dev start to Home               | `bun dev:desktop` with Vite's caches and `out` deleted.                             | Home         |
 
 ```bash
-# A returning user's launches of two packaged builds (pack each with OPENCODE_CHANNEL=beta or prod), or two installed
-# channels.
-strobe bench perf/startup.bench.ts --target desktop --base exe:<old>/OpenCode.exe --head exe:<new>/OpenCode.exe
-strobe bench perf/startup.bench.ts --target desktop --base app:opencode --head app:opencode-beta
+# Compare two packaged builds by executable path.
+strobe bench perf/startup.bench.ts --target desktop --base exe:<old>/Desk.exe --head exe:<new>/Desk.exe
 
 # The first launch after an install.
-strobe bench perf/startup.bench.ts --target install --base app:opencode --head app:opencode-beta
+strobe bench perf/startup.bench.ts --target install --base exe:<old>/Desk.exe --head exe:<new>/Desk.exe
 
 # The dev loop's cold start, dev against this checkout.
 strobe bench perf/startup.bench.ts --target dev --base origin/dev --head .
@@ -81,7 +78,3 @@ first launch of each build is discarded, because a new binary pays the antivirus
 returning-user cases keep the GPU shader caches their build compiled in earlier launches, as a person's machine has
 them; `first launch` starts each launch without them. `--why always` adds a profiled
 launch per build: the main process and the renderer, both from their first statement.
-
-A packaged beta or prod build registers itself as the `opencode://` handler when it starts, even from the bench; the
-installed app takes the registration back on its next launch. Those channels run with `HTTPS_PROXY` pointed at a
-closed port (`--offline` forces it for dev) so the updater's first check fails fast instead of reaching GitHub.

@@ -18,7 +18,7 @@ import browserRenderer from "./browser/renderer"
 import pairing from "./pairing"
 import pairingRenderer from "./pairing/renderer"
 import updater from "./updater"
-import updaterRenderer from "./updater/renderer"
+import { webUpdates } from "./updater/web"
 import ssh from "./ssh"
 import sshRenderer from "./ssh/renderer"
 import wsl from "./wsl"
@@ -48,7 +48,7 @@ export const builtins = compose({
   details: { ...details, windowEntry: eager(detailsRenderer) },
   browser: { ...browser, windowEntry: eager(browserRenderer) },
   pairing: { ...pairing, windowEntry: eager(pairingRenderer) },
-  updater: { ...updater, windowEntry: eager(updaterRenderer) },
+  updater: { ...updater, windowEntry: eager(webUpdates) },
   ssh: { ...ssh, windowEntry: eager(sshRenderer) },
   wsl: { ...wsl, windowEntry: eager(wslRenderer) },
   "microsoft-office": { ...microsoftOffice, windowEntry: eager(microsoftOfficeRenderer) },

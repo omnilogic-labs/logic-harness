@@ -3,6 +3,7 @@ import { Service } from "@opencode/client/service"
 import { spawn, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
+import { resolveIdentity } from "../src/main/identity"
 
 // Home with no projects: what a returning user waits for.
 const home = '[data-action="home-new-session"], [data-action="home-add-project-row"]'
@@ -152,11 +153,8 @@ let devHome: string | undefined
 function skipOnboarding(ctx: LaunchContext<unknown>) {
   const name = basename(ctx.exe!, ".exe")
 
-  const id = /beta/i.test(name)
-    ? "ai.opencode.desktop.beta"
-    : /dev/i.test(name)
-      ? "ai.opencode.desktop.dev"
-      : "ai.opencode.desktop"
+  const channel = /beta/i.test(name) ? "beta" : /dev/i.test(name) ? "dev" : "prod"
+  const id = resolveIdentity(channel, true).appID
 
   const file = join(ctx.home!, "AppData", "Roaming", id, "opencode.settings")
   const settings = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}
