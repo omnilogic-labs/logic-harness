@@ -2,24 +2,53 @@
 
 Desk is a local workspace for trying AI on everyday business tasks. Start with a fictional dispatch schedule, draft a sales follow-up, or turn an interview into a list of questions to check. The app includes six department skills with practice exercises in English.
 
-## Start on Linux
+## Download Desk
 
-Use a recent **Linux x64** system with glibc and AVX2, including a compatible WSL2 installation. The download includes the app and its runtime. You need a browser and an eligible ChatGPT account or another supported AI account.
+Choose your computer below. Each download includes the app and its runtime. You need a browser and an eligible ChatGPT account or another supported AI account.
 
-1. Download [Desk for Linux x64](https://github.com/omnilogic-labs/logic-harness/releases/download/v2.5.1-logic.2/logic-desk-linux-x64.tar.gz) and its [checksum](https://github.com/omnilogic-labs/logic-harness/releases/download/v2.5.1-logic.2/logic-desk-linux-x64.tar.gz.sha256) into the same folder.
-2. Open a terminal in that folder and run the following commands.
+| Computer               | Download                         | Checksum               |
+| ---------------------- | -------------------------------- | ---------------------- |
+| Windows x64            | [Windows ZIP][windows]           | [SHA-256][windows-sum] |
+| Mac with Apple silicon | [Mac ZIP for Apple silicon][arm] | [SHA-256][arm-sum]     |
+| Mac with Intel         | [Mac ZIP for Intel][intel]       | [SHA-256][intel-sum]   |
+| Linux x64              | [Linux archive][linux]           | [SHA-256][linux-sum]   |
 
-   ```sh
-   sha256sum -c logic-desk-linux-x64.tar.gz.sha256 &&
-     tar -xzf logic-desk-linux-x64.tar.gz &&
-     cd logic-desk-linux-x64 &&
-     ./logic-desk
-   ```
+[windows]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-windows-x64.zip
+[windows-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-windows-x64.zip.sha256
+[arm]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-arm64.zip
+[arm-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-arm64.zip.sha256
+[intel]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-x64.zip
+[intel-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-x64.zip.sha256
+[linux]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz
+[linux-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz.sha256
 
-3. Keep the terminal open. On supported desktops, Desk opens a browser tab and connects to this computer automatically. If no tab opens, go to [127.0.0.1:4860](http://127.0.0.1:4860). If Desk asks for a **server password**, use the one shown in the terminal for this launch.
-4. Choose **Connect your ChatGPT account**. Sign in with OpenAI, review the request from **Desk by Logic**, then return to Desk. You can now open an example or start a new session.
+### Windows
 
-Press **Ctrl+C** in the terminal to stop Desk. Next time, open the extracted folder and run `./logic-desk`. Keep the folder together. To update, stop Desk, download the new release into a separate folder and run it. Refresh any open Desk tabs.
+Right-click the ZIP file and choose **Extract All**. Open the extracted folder and double-click **Start Desk.cmd**. Windows may hide the `.cmd` extension.
+
+### Mac
+
+Choose **Apple menu → About This Mac**. If you see an Apple chip, choose the Apple silicon download. If you see an Intel processor, choose Intel. Double-click the ZIP file to extract it, then open the folder and double-click **Start Desk.command**.
+
+Windows and macOS may warn about an unverified publisher or block these downloads. Desk has no Windows publisher certificate or Apple notarization. If your computer blocks Desk, check with your IT team.
+
+### Linux
+
+Use recent Linux x64 with glibc and AVX2, including a compatible WSL2 installation. Download the archive and its checksum to the same folder, open a terminal there and run these commands.
+
+```sh
+sha256sum -c logic-desk-linux-x64.tar.gz.sha256 &&
+  tar -xzf logic-desk-linux-x64.tar.gz &&
+  cd logic-desk-linux-x64 &&
+  ./logic-desk
+```
+
+## Connect and start
+
+1. Keep the launch window open. Desk opens a browser tab and connects to this computer automatically. If no tab opens, visit [127.0.0.1:4860](http://127.0.0.1:4860). If Desk asks for a **server password**, use the one shown in the launch window for this session.
+2. Choose **Connect your ChatGPT account**. Sign in with OpenAI, review the request from **Desk by Logic**, then return to Desk. You can now open an example or start a new session.
+
+To stop Desk, press **Ctrl+C** in the launch window. Keep the extracted folder together and use the same launcher next time. To update, stop Desk, extract the new download into a separate folder and start it. Refresh any open Desk tabs.
 
 ## Use ChatGPT
 
@@ -55,15 +84,19 @@ ELECTRON_SKIP_BINARY_DOWNLOAD=1 bun install --frozen-lockfile
 bun run start
 ```
 
-The first start builds the web interface. Follow the same browser steps above. After editing or pulling UI changes, rebuild with `bun run build:desk` before starting again. To package the Linux download on Linux x64, run `bun run pack:desk`. The archive and checksum appear in `dist/`.
+The first start builds the web interface. Follow the same browser steps above. After editing or pulling UI changes, rebuild with `bun run build:desk` before starting again.
+
+To build a download for your own computer, run `bun run pack:desk` on one of the four target platforms. The archive and its SHA-256 checksum appear in `dist/`. Local builds use the package version with a `-logic.local` suffix. Release builds take their version from the `LOGIC_TAG` environment variable, for example `v2.5.1-logic.3`.
 
 ## Use the terminal
 
-Both the download and the source checkout include `./desk`. Run `./desk --help` to see commands or `./desk --standalone` to open a terminal session with a private server. By default the terminal uses its own profile in `~/.local/share/logic-desk/terminal`. If you set `LOGIC_HOME` globally, both launchers use that same folder. To keep the profiles separate, leave it unset or set a different path for each launcher. Connect your model provider in each profile you use.
+Open a terminal in the extracted folder. Run `./desk --help` on Mac or Linux, or `.\desk.cmd --help` in Windows PowerShell. Replace `--help` with `--standalone` to open a terminal session with a private server. The source checkout also includes `./desk`.
+
+By default the terminal uses its own profile in the `terminal` subfolder of the settings folder below. If you set `LOGIC_HOME` globally, both launchers use that same folder. To keep the profiles separate, leave it unset or set a different path for each launcher. Connect your model provider in each profile you use.
 
 ## Local settings
 
-The launcher serves the browser app on this computer only. It runs a separate foreground server and disables upstream automatic updates. Scripts for upstream development remain in the repository. Use `./logic-desk` or `bun run start` for Desk.
+The launcher serves the browser app on this computer only. It runs a separate foreground server and disables upstream automatic updates. Scripts for upstream development remain in the repository. Use the included Desk launchers or run `bun run start` from source.
 
 | Setting              | Default                     | Purpose                                             |
 | -------------------- | --------------------------- | --------------------------------------------------- |
@@ -71,6 +104,8 @@ The launcher serves the browser app on this computer only. It runs a separate fo
 | `LOGIC_HOME`         | `~/.local/share/logic-desk` | Server settings, sessions and cache                 |
 | `LOGIC_PORT`         | `4860`                      | Choose another port if the first is busy            |
 | `LOGIC_OPEN_BROWSER` | `1`                         | Set to `0` to open the browser and connect manually |
+
+On Windows, the default workspace is `%USERPROFILE%\Logic Desk` and the settings folder is `%LOCALAPPDATA%\logic-desk`.
 
 Desk uses the manual connection steps when you start it over SSH, without a graphical desktop or with terminal output redirected.
 

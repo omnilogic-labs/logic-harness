@@ -9,7 +9,7 @@
   "scripts": {
     "start": "./logic-desk",
     "build:desk": "VITE_OPENCODE_SERVER_MODE=origin bun run --cwd packages/app build",
-    "pack:desk": "./script/pack-desk.sh",
+    "pack:desk": "bun run script/pack-desk.ts",
     "dev": "bun run --cwd packages/cli src/index.ts",
     "dev:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(opencode service get password)\" exec bun run dev \"$@\" --server \"$(opencode service status)\"' --",
     "dev:vite": "bun run --cwd packages/cli --conditions=browser dev/vite.ts",
