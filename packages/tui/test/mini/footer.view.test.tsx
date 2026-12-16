@@ -2487,7 +2487,8 @@ test("direct model panel keeps native V2 light search and options readable on a 
         .every((box) => box.backgroundColor.a === 0),
     ).toBe(true)
     expect(list.backgroundColor.a).toBe(0)
-    expect((list.getChildren()[2] as BoxRenderable).backgroundColor.toInts()).toEqual(
+    const currentRow = frame.split("\n").findIndex((line) => line.includes("current")) - list.y
+    expect((list.getChildren()[currentRow] as BoxRenderable).backgroundColor.toInts()).toEqual(
       (theme.footer.actionFocusedBg as RGBA).toInts(),
     )
 

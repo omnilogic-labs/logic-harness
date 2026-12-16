@@ -47,14 +47,12 @@ import {
 } from "../util/form"
 
 const INTEGRATION_PRIORITY: Record<string, number> = {
-  opencode: 0,
-  "opencode-go": 1,
-  "google-ai-plan": 2,
-  openai: 3,
-  anthropic: 4,
-  "claude-agent": 5,
-  "github-copilot": 6,
-  google: 7,
+  "google-ai-plan": 0,
+  openai: 1,
+  anthropic: 2,
+  "claude-agent": 3,
+  "github-copilot": 4,
+  google: 5,
 }
 
 type ConnectMethod = Exclude<IntegrationInfo["methods"][number], { type: "env" }>

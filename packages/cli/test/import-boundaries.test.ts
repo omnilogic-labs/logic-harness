@@ -40,6 +40,14 @@ describe("CLI frontend import boundaries", () => {
     expect(Object.keys(cli.exports).filter((key) => key === "./mini" || key.startsWith("./mini/"))).toEqual([])
   })
 
+  test("Desk launches without the upstream installer or subscription popup", async () => {
+    const graph = await bundleInputs("packages/cli/src/commands/handlers/default.ts")
+    expect(graph).toContain("packages/tui/src/app.tsx")
+    expect(graph).not.toContain("packages/cli/src/services/updater.ts")
+    expect(graph).not.toContain("packages/tui/src/component/dialog-go-upsell.tsx")
+    expect(graph).not.toContain("packages/tui/src/component/go-upsell-art.ts")
+  })
+
   test("keeps run and Mini on separate evaluation graphs", async () => {
     const run = await bundleInputs("packages/cli/src/commands/handlers/run.ts")
     expect(run).toContain("packages/cli/src/run/run.ts")

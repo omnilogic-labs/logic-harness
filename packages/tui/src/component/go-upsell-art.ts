@@ -7,7 +7,12 @@ import {
   type RenderContext,
 } from "@opentui/core"
 import { extend } from "@opentui/solid"
-import { go } from "../logo"
+
+// Used by the upstream Rust CLI parity fixtures only, outside the Desk launch path.
+const go = {
+  left: ["    ", "█▀▀▀", "█_^█", "▀▀▀▀"],
+  right: ["    ", "█▀▀█", "█__█", "▀▀▀▀"],
+}
 
 // Ported from the v1 TUI's Go upsell (bg-pulse-render.ts): rings radiate from the GO logo while a shimmer crosses it.
 const PERIOD = 4600

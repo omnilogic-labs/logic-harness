@@ -144,7 +144,7 @@ export function DialogUsage() {
       <Match when={limits.info() === null}>
         <DialogLayout header={<DialogHeader title="Usage" />}>
           <text fg={theme.text.muted} wrapMode="word">
-            Sign in to OpenCode Console with /connect to see your workspace's usage limits.
+            No usage data is available here. Check your provider's account settings for limits.
           </text>
         </DialogLayout>
       </Match>

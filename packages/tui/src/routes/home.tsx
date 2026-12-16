@@ -17,7 +17,7 @@ import { useExit } from "../context/exit"
 import { FadeInText } from "../component/fade-in-text"
 
 const placeholder = {
-  normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
+  normal: ["Draft a sales follow-up", "Review a dispatch schedule", "Summarize my interview notes"],
   shell: ["ls -la", "git status", "pwd"],
 }
 
