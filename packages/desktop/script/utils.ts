@@ -1,9 +1,6 @@
-import { chmod, copyFile, mkdtemp, rm } from "node:fs/promises"
-import { tmpdir } from "node:os"
+import { chmod, copyFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import { Option, Schema } from "effect"
-
-const CLI_VERSION = "dev"
 
 const Manifest = Schema.fromJsonString(Schema.Struct({ version: Schema.NonEmptyString }))
 
@@ -81,21 +78,6 @@ export function nodePtyPackage(target?: string) {
   const cli = getCurrentCli(target)
 
   return `@lydell/node-pty-${cli.os}-${cli.cpu}`
-}
-
-export async function downloadCliToResources(version = CLI_VERSION, dest = windowsify("resources/opencode-cli")) {
-  const { $ } = await import("bun")
-  const cli = getCurrentCli()
-  const directory = await mkdtemp(join(tmpdir(), "opencode-cli-"))
-
-  try {
-    await $`bun install --no-save --cwd ${directory} ${`${cli.package}@${version}`} ${`--os=${cli.os}`} ${`--cpu=${cli.cpu}`}`
-    await copyCliToResources(join(directory, "node_modules", cli.package), dest)
-  } finally {
-    await rm(directory, { recursive: true, force: true })
-  }
-
-  console.log(`Copied ${cli.package}@${version} to ${dest}`)
 }
 
 export async function copyBuiltCliToResources(root: string, dest = windowsify("resources/opencode-cli")) {

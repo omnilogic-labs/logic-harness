@@ -1,10 +1,10 @@
 {
   "groups": [
     {
-      "name": "OpenCode",
+      "name": "Desk",
       "layers": [
         {
-          "name": "OpenCode",
+          "name": "Desk",
           "image-name": "icon.png",
           "glass": false
         }

@@ -4,10 +4,11 @@
   "version": "2.5.1",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://opencode.ai",
+  "description": "Desk by Logic",
+  "homepage": "https://logic.fm",
   "author": {
-    "name": "OpenCode",
-    "email": "hello@opencode.ai"
+    "name": "Logic",
+    "url": "https://logic.fm/contact"
   },
   "scripts": {
     "typecheck": "bun check --no-script -b",

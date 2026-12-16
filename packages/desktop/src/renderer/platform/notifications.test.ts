@@ -91,6 +91,7 @@ describe("desktop notifications", () => {
 
     const notification = created[0]
     expect(notification).toBeDefined()
+    expect(notification?.icon).toBe("./favicon-96x96-v3.png")
 
     notification?.onclick?.call(notification, new Event("click"))
 
