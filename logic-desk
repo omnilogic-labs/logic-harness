@@ -1,5 +1,5 @@
 #!/bin/sh
-# The source checkout and the Linux archive share this foreground launcher.
+# The source checkout and the macOS and Linux downloads share this foreground launcher.
 set -eu
 unset CDPATH
 
