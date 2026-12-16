@@ -7,11 +7,13 @@ uses an external service.
 
 ## Getting started
 
-- Use the [Desk guide and download](https://github.com/omnilogic-labs/logic-harness)
-  for setup, updates and supported systems. For the Linux package, extract the
-  archive, keep the folder together and run `./logic-desk` in that folder.
-  Keep the terminal open. Open the local URL it prints and enter the server
-  password directly in Desk. Never ask for it in chat.
+- Use the [Desk guide and downloads](https://github.com/omnilogic-labs/logic-harness)
+  for setup, updates and supported systems. Extract the download and keep
+  the folder together. On Windows, double-click `Start Desk.cmd`. On Mac,
+  double-click `Start Desk.command`. On Linux, run `./logic-desk` in that folder.
+  Keep the launch window open. If no browser tab opens, visit the local URL
+  printed there. If prompted, enter the server password directly in Desk.
+  Never ask for it in chat.
 - In Settings → Providers, connect a provider, then select an available
   model. The model provider receives material sent to it and may charge
   for usage.
@@ -52,9 +54,9 @@ upstream project when discussing its origins. Use the Desk repository as
 the reference for this distribution. Distinguish other providers and
 integrations by their actual names.
 
-- The terminal launcher is `./desk` in the extracted folder. Check
-  `./desk --help` for supported commands. `./desk --standalone` runs a
-  terminal with a private server. The browser launcher is `./logic-desk`.
+- In the extracted folder, run `.\desk.cmd --help` in Windows PowerShell
+  or `./desk --help` on Mac or Linux. Replace `--help` with `--standalone`
+  to run a terminal with a private server.
 - The launchers use separate data folders. Check `LOGIC_HOME` overrides
   before advising on paths. Project configuration still uses
   `opencode.json(c)` and `.opencode/`. Preserve unrelated settings.
