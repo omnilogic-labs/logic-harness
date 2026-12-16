@@ -2,65 +2,21 @@
 
 Desk is a local workspace for trying AI on everyday business tasks. Start with a fictional dispatch schedule, draft a sales follow-up, or turn an interview into a list of questions to check. The app includes six department skills with practice exercises in English.
 
-## Download Desk
+## Download and open Desk
 
-Choose your computer below. Each download includes the app and its runtime. You need a browser and an eligible ChatGPT account or another supported AI account.
-
-| Computer               | Download                         | Checksum               |
-| ---------------------- | -------------------------------- | ---------------------- |
-| Windows x64            | [Windows ZIP][windows]           | [SHA-256][windows-sum] |
-| Mac with Apple silicon | [Mac ZIP for Apple silicon][arm] | [SHA-256][arm-sum]     |
-| Mac with Intel         | [Mac ZIP for Intel][intel]       | [SHA-256][intel-sum]   |
-| Linux x64              | [Linux archive][linux]           | [SHA-256][linux-sum]   |
+- **[Windows][windows]** — Right-click the download and choose **Extract All**. Open the folder and double-click **Start Desk.cmd**.
+- **[Mac][mac]** — Double-click the download. Open the folder and double-click **Start Desk.command**.
+- **[Linux][linux]** — Extract the download. Open its folder in Terminal, type `./logic-desk` and press **Enter**.
 
 [windows]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-windows-x64.zip
-[windows-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-windows-x64.zip.sha256
-[arm]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-arm64.zip
-[arm-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-arm64.zip.sha256
-[intel]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-x64.zip
-[intel-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-x64.zip.sha256
+[mac]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos.zip
 [linux]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz
-[linux-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz.sha256
 
-Windows and macOS may warn about an unverified publisher or block these downloads. The Windows app has no publisher signature and the Mac builds have no Apple notarization. If your computer blocks Desk, check with your IT team.
+Your computer may show the launcher as **Start Desk**. If Windows or macOS blocks Desk or warns about an unverified publisher, check with your IT team.
 
-<details>
-<summary>Check a Windows or Mac download</summary>
+Keep the window open. Desk opens in your browser and connects to this computer. Choose **Connect your ChatGPT account**, sign in with OpenAI and return to Desk.
 
-Save the matching SHA-256 file in the same folder as the ZIP. Open a terminal in that folder.
-
-- **Windows** — In PowerShell, run `(Get-FileHash .\logic-desk-windows-x64.zip -Algorithm SHA256).Hash`. Compare the result with the first 64 characters in the SHA-256 file. Uppercase and lowercase letters are equivalent.
-- **Mac** — Run `shasum -a 256 -c logic-desk-macos-arm64.zip.sha256`. On Intel, replace `arm64` with `x64`. Look for `OK`.
-
-If the checksum fails, discard the ZIP and download it again.
-
-</details>
-
-### Windows
-
-Right-click the ZIP file and choose **Extract All**. Open the extracted folder and double-click **Start Desk.cmd**. Windows may hide the `.cmd` extension.
-
-### Mac
-
-Choose **Apple menu → About This Mac**. If you see an Apple chip, choose the Apple silicon download. If you see an Intel processor, choose Intel. Double-click the ZIP file to extract it, then open the folder and double-click **Start Desk.command**.
-
-### Linux
-
-Use recent Linux x64 with glibc and AVX2, including a compatible WSL2 installation. Download the archive and its checksum to the same folder, open a terminal there and run these commands.
-
-```sh
-sha256sum -c logic-desk-linux-x64.tar.gz.sha256 &&
-  tar -xzf logic-desk-linux-x64.tar.gz &&
-  cd logic-desk-linux-x64 &&
-  ./logic-desk
-```
-
-## Connect and start
-
-1. Keep the launch window open. Desk opens a browser tab and connects to this computer automatically. If no tab opens, visit [127.0.0.1:4860](http://127.0.0.1:4860). If Desk asks for a **server password**, use the one shown in the launch window for this session.
-2. Choose **Connect your ChatGPT account**. Sign in with OpenAI, review the request from **Desk by Logic**, then return to Desk. You can now open an example or start a new session.
-
-To stop Desk, press **Ctrl+C** in the launch window. Keep the extracted folder together and use the same launcher next time. To update, stop Desk, extract the new download into a separate folder and start it. Refresh any open Desk tabs.
+If your browser doesn’t open, visit [127.0.0.1:4860](http://127.0.0.1:4860). If Desk asks for a **server password**, use the one in the launch window. To stop Desk, press **Ctrl+C** in that window.
 
 ## Use ChatGPT
 
@@ -85,7 +41,29 @@ You can also type `@` in chat, select a skill from the menu and send **Try the e
 
 [See all six examples and what to check](https://github.com/omnilogic-labs/logic-harness/blob/logic/DEPARTMENTS.md). Use only material you're authorized to share with your model provider. Desk can use tools that read or change files and run commands. Review requests and verify drafts before you act.
 
-## Run from source
+## Technical details
+
+### Compatibility and updates
+
+The downloads include the runtime. Windows requires x64. The Mac download automatically selects the native executable on Apple silicon or Intel. Linux requires x64 with glibc and AVX2, including compatible WSL2 installations. The Windows executable is unsigned. The Mac executables use ad hoc signatures and have no Apple notarization.
+
+Keep the extracted folder together. To update, stop Desk, extract the new download into a separate folder and start it. Refresh any open Desk tabs.
+
+### Verify a download
+
+Save the matching SHA-256 file beside the download. Open a terminal in that folder.
+
+- [Windows checksum][windows-sum] — In PowerShell, run `(Get-FileHash .\logic-desk-windows-x64.zip -Algorithm SHA256).Hash`. Compare the result with the first 64 characters in the checksum file, ignoring letter case.
+- [Mac checksum][mac-sum] — Run `shasum -a 256 -c logic-desk-macos.zip.sha256`.
+- [Linux checksum][linux-sum] — Run `sha256sum -c logic-desk-linux-x64.tar.gz.sha256`.
+
+[windows-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-windows-x64.zip.sha256
+[mac-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos.zip.sha256
+[linux-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz.sha256
+
+If the checksum fails, discard the download and try again.
+
+### Run from source
 
 Use a POSIX shell, Git, Node.js 24 and [Bun](https://bun.sh/) 1.4.4.
 
@@ -98,15 +76,17 @@ bun run start
 
 The first start builds the web interface. Follow the same browser steps above. After editing or pulling UI changes, rebuild with `bun run build:desk` before starting again.
 
-To build a download for your own computer, run `bun run pack:desk` on one of the four target platforms. The archive and its SHA-256 checksum appear in `dist/`. Local builds use the package version with a `-logic.local` suffix. Release builds take their version from the `LOGIC_TAG` environment variable, for example `v2.5.1-logic.3`.
+To build a download for your own computer, run `bun run pack:desk`. The archive and its SHA-256 checksum appear in `dist/`. Local builds use the package version with a `-logic.local` suffix. Release builds take their version from the `LOGIC_TAG` environment variable, for example `v2.5.1-logic.3`.
 
-## Use the terminal
+For a Mac release, build and test the app on both Mac platforms. Place the two ZIPs and their checksums together in `dist/` and run `./script/combine-desk-macos.sh` on macOS. Test the resulting `logic-desk-macos.zip` on both platforms.
+
+### Use the terminal
 
 Open a terminal in the extracted folder. Run `./desk --help` on Mac or Linux, or `.\desk.cmd --help` in Windows PowerShell. Replace `--help` with `--standalone` to open a terminal session with a private server. The source checkout also includes `./desk`.
 
 By default the terminal uses its own profile in the `terminal` subfolder of the settings folder below. If you set `LOGIC_HOME` globally, both launchers use that same folder. To keep the profiles separate, leave it unset or set a different path for each launcher. Connect your model provider in each profile you use.
 
-## Local settings
+### Local settings
 
 The launcher serves the browser app on this computer only. It runs a separate foreground server and disables upstream automatic updates. Scripts for upstream development remain in the repository. Use the included Desk launchers or run `bun run start` from source.
 
