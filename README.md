@@ -1,6 +1,6 @@
 # Desk by Logic
 
-Desk is a local workspace for trying AI on everyday business tasks. Start with a fictional dispatch schedule, draft a sales follow-up, or turn an interview into a list of questions to check. The six department skills travel with the app.
+Desk is a local workspace for trying AI on everyday business tasks. Start with a fictional dispatch schedule, draft a sales follow-up, or turn an interview into a list of questions to check. The app includes six department skills with practice exercises in English.
 
 ## Start on Linux
 
@@ -29,7 +29,9 @@ Eligible accounts can use this connection without an API key. Plan limits and wo
 
 ## Try a draft
 
-Start a new chat in an empty folder. Type `@`, **select** `@dispatch-handoff` from the menu and send **Try the example.** Ask “What changes if the last leg takes ten minutes longer?” Compare the arrival time with the delivery window.
+In a new session, choose **Operations → Plan a delivery handoff** under **Try an example**. Review the draft and choose **Send**. Ask “What changes if the last leg takes ten minutes longer?” Compare the arrival time with the delivery window.
+
+You can also type `@` in chat, select a skill from the menu and send **Try the example.**
 
 | Department | Select in chat       | Work with                                     |
 | ---------- | -------------------- | --------------------------------------------- |
@@ -57,7 +59,7 @@ The first start builds the web interface. Follow the same browser steps above. A
 
 ## Use the terminal
 
-Both the download and the source checkout include `./desk`. Run `./desk --help` to see commands or `./desk --standalone` to open a terminal session with a private server. The terminal has its own profile in `~/.local/share/logic-desk/terminal`, so you can run it alongside the browser app. Connect your model provider in each profile you use.
+Both the download and the source checkout include `./desk`. Run `./desk --help` to see commands or `./desk --standalone` to open a terminal session with a private server. By default the terminal uses its own profile in `~/.local/share/logic-desk/terminal`. If you set `LOGIC_HOME` globally, both launchers use that same folder. To keep the profiles separate, leave it unset or set a different path for each launcher. Connect your model provider in each profile you use.
 
 ## Local settings
 
