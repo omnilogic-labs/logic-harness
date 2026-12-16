@@ -40,5 +40,5 @@ if [ -t 1 ] && [ "${LOGIC_OPEN_BROWSER:-1}" = 1 ] && [ -z "${SSH_CONNECTION:-}${
 fi
 
 printf 'Desk by Logic\nWorkspace: %s\n' "$PWD"
-echo "If Desk doesn’t open, visit the local URL below. Enter the server password if prompted. Press Ctrl+C to stop."
+echo "If Desk doesn’t open, visit the local URL below. Enter the password if prompted. Press Ctrl+C to stop."
 exec "$root/desk" serve --hostname 127.0.0.1 --port "$port"
