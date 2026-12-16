@@ -15,7 +15,11 @@ if (!tag || !process.argv[2]) throw new Error("Usage: LOGIC_TAG=v... node script
 const archive = path.resolve(process.argv[2])
 const windows = process.platform === "win32"
 const mac = process.platform === "darwin"
-const name = `logic-desk-${windows ? "windows" : mac ? "macos" : "linux"}-${process.arch}`
+const platform = windows ? "windows" : mac ? "macos" : "linux"
+const name =
+  mac && path.basename(archive) === "logic-desk-macos.zip"
+    ? "logic-desk-macos"
+    : `logic-desk-${platform}-${process.arch}`
 const file = name + (process.platform === "linux" ? ".tar.gz" : ".zip")
 assert.equal(path.basename(archive), file)
 
