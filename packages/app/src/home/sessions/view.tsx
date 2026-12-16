@@ -85,6 +85,7 @@ function isBackgroundOpen(event: MouseEvent) {
 }
 
 export type HomeSessionsViewProps = {
+  connect?: JSX.Element
   language: ReturnType<typeof useLanguage>
   groups: HomeSessionGroup[]
   listView: HomeSessionsListView
@@ -325,6 +326,7 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
           </Match>
           <Match when={props.listView.status === "ready" && props.groups.length === 0}>
             <HomeSessionsEmpty
+              connect={props.connect}
               skills={props.skills}
               onNewSession={props.canCreateSession ? props.onCreateSession : undefined}
               language={props.language}
@@ -332,6 +334,7 @@ export function HomeSessionsView(props: HomeSessionsViewProps) {
           </Match>
           <Match when={props.listView.status === "ready"}>
             <div ref={props.onSetContent} class="flex flex-col pt-1 pr-3 pb-16 md:pt-3">
+              <div class="empty:hidden mb-4">{props.connect}</div>
               {/* Index keeps group subtrees mounted when the group arrays are
                   rebuilt, so store updates cannot recreate rows mid-gesture. */}
               <Index each={props.groups}>
@@ -1049,6 +1052,7 @@ function HomeSessionProjectName(props: { name: string; search?: boolean }) {
 }
 
 function HomeSessionsEmpty(props: {
+  connect?: JSX.Element
   onNewSession?: (parts?: Prompt) => void
   skills?: SkillInfo[]
   language: ReturnType<typeof useLanguage>
@@ -1060,12 +1064,15 @@ function HomeSessionsEmpty(props: {
         {(start) => (
           <>
             <p>{props.language.t("desk.introduction")}</p>
-            <button type="button" data-action="home-new-session" onClick={() => start()()}>
-              <span aria-hidden="true">
-                <Icon name="plus" size="large" />
-              </span>
-              {props.language.t("command.session.new")}
-            </button>
+            <div data-slot="desk-actions">
+              {props.connect}
+              <button type="button" data-action="home-new-session" onClick={() => start()()}>
+                <span aria-hidden="true">
+                  <Icon name="plus" size="large" />
+                </span>
+                {props.language.t("command.session.new")}
+              </button>
+            </div>
             <Starters skills={props.skills} onSelect={start()} />
           </>
         )}

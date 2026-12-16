@@ -80,6 +80,7 @@ type Selection = {
 
 export type ProviderConnectState =
   | { readonly status: "loading"; readonly attempt: number }
+  | { readonly status: "unavailable"; readonly attempt: number; readonly error: string }
   | { readonly status: "choosing"; readonly attempt: number; readonly catalog: ProviderCatalog }
   | (Selection & { readonly status: "form"; readonly form: ProviderActiveForm })
   | (Selection & { readonly status: "starting" })
@@ -104,6 +105,7 @@ export type ProviderPollOutcome =
   | { readonly status: "unreachable"; readonly error: string }
 
 export type ProviderConnectEvent =
+  | { readonly type: "integration.unavailable"; readonly attempt: number; readonly error: string }
   | {
       readonly type: "integration.loaded"
       readonly attempt: number
@@ -216,7 +218,18 @@ export function transitionProviderConnect(
 
   if ("attempt" in event && event.attempt !== state.attempt) return unchanged(state)
 
+  if (state.status === "unavailable") {
+    if (event.type !== "retry") return unchanged(state)
+
+    const attempt = state.attempt + 1
+
+    return { state: { status: "loading", attempt }, effects: [{ type: "load", attempt }] }
+  }
+
   if (state.status === "loading") {
+    if (event.type === "integration.unavailable")
+      return unchanged({ status: "unavailable", attempt: state.attempt, error: event.error })
+
     if (event.type !== "integration.loaded") return unchanged(state)
 
     if (!event.manual && event.catalog.methods.length === 1) return select(event.catalog, 0, state.attempt + 1)
@@ -352,6 +365,7 @@ export function selectProviderConnectView(state: ProviderConnectState) {
     method: methodIndex === undefined ? undefined : catalog?.methods.at(methodIndex),
     authorization,
     browserFailed: signIn?.kind === "browser" && signIn.browserFailed,
+    restartsBrowser: state.status === "unavailable" || (state.status === "failed" && state.retry.type === "start"),
     commandOutput: signIn?.kind === "command" ? signIn.output : "",
     form: state.status === "form" ? selectProviderFormView(state.form) : undefined,
     entryError: state.status === "entering" ? state.error : undefined,
@@ -359,7 +373,7 @@ export function selectProviderConnectView(state: ProviderConnectState) {
       state.status === "waiting" && signIn?.kind === "browser" && signIn.paste ? pasteView(signIn.paste) : undefined,
     // A typed secret is sent and the catalogs are refreshing: the form takes no second submit.
     submitting: state.status === "submitting" || state.status === "refreshing",
-    error: state.status === "failed" ? state.error : undefined,
+    error: state.status === "failed" || state.status === "unavailable" ? state.error : undefined,
     // Closing on a stray backdrop click would abandon a sign-in the user is finishing in the browser.
     authorizing:
       authorization !== undefined &&
@@ -377,7 +391,7 @@ function screen(state: ProviderConnectState): ProviderConnectScreen {
 
   if (state.status === "form") return "form"
 
-  if (state.status === "failed") return "failed"
+  if (state.status === "failed" || state.status === "unavailable") return "failed"
 
   // An external method has no view of its own, so it shows progress until the dialog moves on.
   if ("signIn" in state && state.signIn.kind !== "external") return state.signIn.kind

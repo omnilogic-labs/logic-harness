@@ -26,6 +26,7 @@ import {
   type ProviderDialogEffect,
   type ProviderDialogEvent,
 } from "./dialog-machine"
+import { chatGPTCatalog, type chatGPTBrowser } from "./chatgpt"
 import { connectMethods, type ProviderConnectEffect, type ProviderConnectEvent } from "./machine"
 
 const signInDefaults = new Map([["google-ai-plan", { modelID: "gemini-4-hydrogen", variant: "high" }]])
@@ -34,6 +35,7 @@ export function createProviderDialogController(options: {
   /** The Location a sign-in belongs to, fixed when the dialog opens. */
   directory: string | undefined
   standalone: boolean
+  chatgpt?: ReturnType<typeof chatGPTBrowser>
   /** The caller's selected provider opens at its accounts when it has any. */
   accounts?: boolean
   /** The caller's selected provider; the dialog follows it and writes its own selection back. */
@@ -58,6 +60,7 @@ export function createProviderDialogController(options: {
   // resource here would suspend that page's <Suspense> and blank the screen behind the dialog.
   const [machine, setMachine] = createSignal(createProviderDialogState({ standalone: options.standalone }))
   const view = createMemo(() => selectProviderDialogView(machine()))
+  const lifetime = new AbortController()
   const queue: ProviderDialogEvent[] = []
   let draining = false
   // The machine decides when polling and the Claude check stop; these only hold the timers.
@@ -286,6 +289,26 @@ export function createProviderDialogController(options: {
     const result = (event: ProviderConnectEvent, catalog?: ProviderCatalogSnapshot) =>
       dispatch({ type: "connect.result", session: input.session, provider: integrationID, event, catalog })
 
+    if (effect.type === "load" && options.chatgpt) {
+      void chatGPTCatalog(
+        (signal) =>
+          serverSDK.api.integration.get({ integrationID, location }, { signal }).then((response) => response.data),
+        lifetime.signal,
+      ).then((catalog) => {
+        if (lifetime.signal.aborted) return
+
+        if (catalog) return result({ type: "integration.loaded", attempt: effect.attempt, catalog, manual: false })
+
+        result({
+          type: "integration.unavailable",
+          attempt: effect.attempt,
+          error: language.t("desk.chatgpt.unavailable"),
+        })
+      })
+
+      return
+    }
+
     if (effect.type === "load") {
       void serverSDK.api.integration
         .get({ integrationID, location })
@@ -316,6 +339,8 @@ export function createProviderDialogController(options: {
     if (effect.type === "open.browser") {
       void Promise.resolve()
         .then(() => {
+          if (options.chatgpt) return options.chatgpt.open(effect.url)
+
           if (platform.openBrowser) return platform.openBrowser(effect.url)
           platform.openExternal(effect.url)
 
@@ -555,6 +580,13 @@ export function createProviderDialogController(options: {
   ) => {
     const refreshed = await sync()
 
+    if (options.chatgpt && !refreshed)
+      return result({
+        type: "refresh.failed",
+        attempt: effect.attempt,
+        error: language.t("desk.chatgpt.refresh"),
+      })
+
     if (integrationID === CONSOLE_INTEGRATION && !refreshed)
       return result({
         type: "refresh.failed",
@@ -564,7 +596,7 @@ export function createProviderDialogController(options: {
 
     result(
       { type: "refresh.succeeded", attempt: effect.attempt },
-      { hasModels: hasModels(), signInModel: signInModel(integrationID) },
+      { hasModels: hasModels(), signInModel: signInModel(integrationID), keepSelection: !!options.chatgpt },
     )
   }
 
@@ -614,7 +646,15 @@ export function createProviderDialogController(options: {
     }),
   )
 
-  onCleanup(() => dispatch({ type: "disposed" }))
+  createEffect(() => {
+    if (options.chatgpt && view().connect?.screen === "failed") options.chatgpt.close()
+  })
+
+  onCleanup(() => {
+    lifetime.abort()
+    options.chatgpt?.close()
+    dispatch({ type: "disposed" })
+  })
 
   return {
     view,
@@ -631,7 +671,12 @@ export function createProviderDialogController(options: {
     },
     select: (id: string) =>
       dispatch({ type: "provider.selected", provider: id, fromPicker: true, accounts: accountsOf(id) }),
-    input: (event: ProviderConnectEvent) => dispatch({ type: "connect.input", event }),
+    input: (event: ProviderConnectEvent) => {
+      if (event.type === "browser.open" || (event.type === "retry" && view().connect?.restartsBrowser))
+        options.chatgpt?.prepare()
+
+      dispatch({ type: "connect.input", event })
+    },
     rename: accountActions.rename,
     navigate: (target: ProviderBackTarget) => dispatch({ type: "navigate", target }),
     checkClaude: () => {

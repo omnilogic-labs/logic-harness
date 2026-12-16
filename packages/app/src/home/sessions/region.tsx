@@ -8,6 +8,7 @@ export function HomeSessions(props: {
   sessions: HomeSessionsController
   search: HomeSessionSearchController
   scroll: HomeScrollController
+  connect?: JSX.Element
   searchScope?: JSX.Element
   searchInline?: boolean
 }) {
@@ -15,6 +16,7 @@ export function HomeSessions(props: {
     <Show when={props.sessions.session.server()}>
       {(server) => (
         <HomeSessionsView
+          connect={props.connect}
           language={props.sessions.copy.language}
           groups={props.search.result.groups()}
           listView={props.sessions.data.listView()}

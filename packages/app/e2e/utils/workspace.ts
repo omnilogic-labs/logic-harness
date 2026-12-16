@@ -220,3 +220,54 @@ export function fileDiff(
         : `${header}\n@@ -1 +1 @@\n-export const value = 'before'\n+export const value = 'after'\n`,
   }
 }
+
+// Stand in for OpenAI's external approval page. Only the mock server reports completion.
+export async function chatGPTFixture(page: Page) {
+  const url = "https://auth.example.test/chatgpt"
+
+  await page.context().route(url, (route) => route.fulfill({ contentType: "text/plain", body: "Sign in to ChatGPT" }))
+
+  const starts: { integrationID: string; body: unknown }[] = []
+
+  const cancelled: string[] = []
+
+  const state = { ready: true, connected: false }
+
+  const setup = {
+    name: "Workshop",
+    sessions: [],
+    provider: () =>
+      state.connected
+        ? {
+            all: [
+              ...provider().all,
+              { id: "openai", name: "OpenAI", models: { plan: { id: "plan", name: "Plan model" } } },
+            ],
+            connected: ["opencode", "openai"],
+          }
+        : NO_PROVIDER,
+    integrations: () => [
+      {
+        id: "openai",
+        name: "OpenAI",
+        methods: [
+          { type: "key", label: "OpenAI API key" },
+          { type: "oauth", id: "other", label: "Other browser" },
+          ...(state.ready ? [{ type: "oauth", id: "chatgpt-token-sharing", label: "Sign in with ChatGPT" }] : []),
+        ],
+        connections: state.connected
+          ? [{ type: "credential", id: "cred_plan", label: "ChatGPT", method: "oauth" }]
+          : [],
+      },
+    ],
+    onIntegrationOAuth: ({ integrationID, body }) => {
+      starts.push({ integrationID, body })
+
+      return { url }
+    },
+    onIntegrationOAuthStatus: () => (state.connected ? "complete" : "pending"),
+    onIntegrationOAuthCancel: (id) => cancelled.push(id),
+  } satisfies WorkspaceInput
+
+  return { setup, starts, cancelled, state }
+}

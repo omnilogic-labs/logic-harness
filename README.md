@@ -4,9 +4,9 @@ Desk is a local workspace for trying AI on everyday business tasks. Start with a
 
 ## Start on Linux
 
-Use a recent **Linux x64** system with glibc and AVX2, including a compatible WSL2 installation. The download includes the app and its runtime. You need a browser and access to a model.
+Use a recent **Linux x64** system with glibc and AVX2, including a compatible WSL2 installation. The download includes the app and its runtime. You need a browser and an eligible ChatGPT account or another supported AI account.
 
-1. Download [Desk for Linux x64](https://github.com/omnilogic-labs/logic-harness/releases/download/v2.5.1-logic.1/logic-desk-linux-x64.tar.gz) and its [checksum](https://github.com/omnilogic-labs/logic-harness/releases/download/v2.5.1-logic.1/logic-desk-linux-x64.tar.gz.sha256) into the same folder.
+1. Download [Desk for Linux x64](https://github.com/omnilogic-labs/logic-harness/releases/download/v2.5.1-logic.2/logic-desk-linux-x64.tar.gz) and its [checksum](https://github.com/omnilogic-labs/logic-harness/releases/download/v2.5.1-logic.2/logic-desk-linux-x64.tar.gz.sha256) into the same folder.
 2. Open a terminal in that folder and run the following commands.
 
    ```sh
@@ -16,14 +16,14 @@ Use a recent **Linux x64** system with glibc and AVX2, including a compatible WS
      ./logic-desk
    ```
 
-3. Keep the terminal open. If a browser tab doesn't open, go to [127.0.0.1:4860](http://127.0.0.1:4860). Copy the **server password** from the terminal into Desk and choose **Connect**. Each launch creates a new password.
-4. Choose a model. Connect a provider in Settings if prompted. Providers may charge for use and receive the text, files and tool results you send.
+3. Keep the terminal open. On supported desktops, Desk opens a browser tab and connects to this computer automatically. If no tab opens, go to [127.0.0.1:4860](http://127.0.0.1:4860). If Desk asks for a **server password**, use the one shown in the terminal for this launch.
+4. Choose **Connect your ChatGPT account**. Sign in with OpenAI, review the request from **Desk by Logic**, then return to Desk. You can now open an example or start a new session.
 
-Press **Ctrl+C** in the terminal to stop Desk. Next time, open the extracted folder and run `./logic-desk`. Keep the folder together. To update, download the next Desk release into a new folder.
+Press **Ctrl+C** in the terminal to stop Desk. Next time, open the extracted folder and run `./logic-desk`. Keep the folder together. To update, stop Desk, download the new release into a separate folder and run it. Refresh any open Desk tabs.
 
 ## Use ChatGPT
 
-In **Settings → Providers**, find **OpenAI** and choose **Connect → Sign in with ChatGPT**. Review the request from **Desk by Logic** in your browser. If offered, allow Desk to use your plan. Return to Desk and choose an available OpenAI model.
+If the sign-in tab doesn’t open, choose **Open browser** in Desk. If you already use another account, you can add ChatGPT in **Settings → Providers → OpenAI**. Other AI services are available in **Settings → Providers**. Providers may charge for use and receive the text, files and tool results you send.
 
 Eligible accounts can use this connection without an API key. Plan limits and workspace permissions apply. [OpenAI explains eligibility and usage controls](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites).
 
@@ -65,12 +65,14 @@ Both the download and the source checkout include `./desk`. Run `./desk --help` 
 
 The launcher serves the browser app on this computer only. It runs a separate foreground server and disables upstream automatic updates. Scripts for upstream development remain in the repository. Use `./logic-desk` or `bun run start` for Desk.
 
-| Setting              | Default                     | Purpose                                                    |
-| -------------------- | --------------------------- | ---------------------------------------------------------- |
-| `LOGIC_WORKSPACE`    | `~/Logic Desk`              | Starting folder for drafts                                 |
-| `LOGIC_HOME`         | `~/.local/share/logic-desk` | Server settings, sessions and cache                        |
-| `LOGIC_PORT`         | `4860`                      | Choose another port if the first is busy                   |
-| `LOGIC_OPEN_BROWSER` | `1`                         | Set to `0` to skip opening a browser on graphical desktops |
+| Setting              | Default                     | Purpose                                             |
+| -------------------- | --------------------------- | --------------------------------------------------- |
+| `LOGIC_WORKSPACE`    | `~/Logic Desk`              | Starting folder for drafts                          |
+| `LOGIC_HOME`         | `~/.local/share/logic-desk` | Server settings, sessions and cache                 |
+| `LOGIC_PORT`         | `4860`                      | Choose another port if the first is busy            |
+| `LOGIC_OPEN_BROWSER` | `1`                         | Set to `0` to open the browser and connect manually |
+
+Desk uses the manual connection steps when you start it over SSH, without a graphical desktop or with terminal output redirected.
 
 For example, run `LOGIC_PORT=4861 ./logic-desk` and open the address printed in the terminal. The starting folder is a convenience. Tools have the access of the account running Desk.
 
