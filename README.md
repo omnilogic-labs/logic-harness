@@ -22,6 +22,20 @@ Choose your computer below. Each download includes the app and its runtime. You 
 [linux]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz
 [linux-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz.sha256
 
+Windows and macOS may warn about an unverified publisher or block these downloads. The Windows app has no publisher signature and the Mac builds have no Apple notarization. If your computer blocks Desk, check with your IT team.
+
+<details>
+<summary>Check a Windows or Mac download</summary>
+
+Save the matching SHA-256 file in the same folder as the ZIP. Open a terminal in that folder.
+
+- **Windows** — In PowerShell, run `(Get-FileHash .\logic-desk-windows-x64.zip -Algorithm SHA256).Hash`. Compare the result with the first 64 characters in the SHA-256 file. Uppercase and lowercase letters are equivalent.
+- **Mac** — Run `shasum -a 256 -c logic-desk-macos-arm64.zip.sha256`. On Intel, replace `arm64` with `x64`. Look for `OK`.
+
+If the checksum fails, discard the ZIP and download it again.
+
+</details>
+
 ### Windows
 
 Right-click the ZIP file and choose **Extract All**. Open the extracted folder and double-click **Start Desk.cmd**. Windows may hide the `.cmd` extension.
@@ -29,8 +43,6 @@ Right-click the ZIP file and choose **Extract All**. Open the extracted folder a
 ### Mac
 
 Choose **Apple menu → About This Mac**. If you see an Apple chip, choose the Apple silicon download. If you see an Intel processor, choose Intel. Double-click the ZIP file to extract it, then open the folder and double-click **Start Desk.command**.
-
-Windows and macOS may warn about an unverified publisher or block these downloads. Desk has no Windows publisher certificate or Apple notarization. If your computer blocks Desk, check with your IT team.
 
 ### Linux
 
