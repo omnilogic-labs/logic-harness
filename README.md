@@ -78,7 +78,19 @@ The first start builds the web interface. Follow the same browser steps above. A
 
 To build a download for your own computer, run `bun run pack:desk`. The archive and its SHA-256 checksum appear in `dist/`. Local builds use the package version with a `-logic.local` suffix. Release builds take their version from the `LOGIC_TAG` environment variable, for example `v2.5.1-logic.3`.
 
-For a Mac release, build and test the app on both Mac platforms. Place the two ZIPs and their checksums together in `dist/` and run `./script/combine-desk-macos.sh` on macOS. Test the resulting `logic-desk-macos.zip` on both platforms.
+### Build and verify the Mac download
+
+Build one ZIP per Mac architecture. You can run `bun run pack:desk` on each Mac or build both versions on an Intel Mac with these commands.
+
+```sh
+ELECTRON_SKIP_BINARY_DOWNLOAD=1 bun install --frozen-lockfile --os=darwin --cpu='*'
+bun run pack:desk
+LOGIC_MAC_ARCH=arm64 bun run pack:desk
+```
+
+With both ZIPs and their checksums in `dist/`, run `./script/combine-desk-macos.sh` on macOS. The release workflow checks both executables’ architecture, signature and contents, then launches the combined download on Intel.
+
+To test the same ZIP on Apple silicon, run `gh workflow run logic-verify-mac.yml -f tag=v2.5.1-logic.3` with the release tag you want to check. For a successful dry run, add `-f run_id=RUN_ID` with its GitHub Actions run ID. This launch check runs separately from publication.
 
 ### Use the terminal
 
