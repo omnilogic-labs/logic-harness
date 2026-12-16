@@ -17,8 +17,7 @@
     gap: 16px;
   }
 
-  .server-connect-brand {
-    width: 160px;
+  [data-component="desk-brand"] {
     margin-inline: auto;
     margin-block-end: 16px;
   }
@@ -29,8 +28,9 @@
   }
 
   h1 {
-    font-size: 20px;
-    line-height: 28px;
+    font-size: 30px;
+    letter-spacing: -0.05em;
+    line-height: 36px;
     font-weight: 530;
     margin-block-end: 8px;
   }

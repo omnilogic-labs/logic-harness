@@ -1401,7 +1401,7 @@ test.describe("pages open before slow data", () => {
       await expect(settings.getByRole("link", { name: "935 others", exact: true })).toBeVisible()
       await expect(settings.getByRole("button", { name: "Back to app" })).toBeVisible()
 
-      const website = settings.getByRole("link", { name: "www.opencode.ai", exact: true })
+      const website = settings.getByRole("link", { name: "logic.fm", exact: true })
       await website.focus()
 
       const settled = fails
@@ -2414,9 +2414,7 @@ test("providers: a disconnect that finds no stored credentials keeps the provide
 })
 
 // Console sends a workspace without balance or invoicing its priced `opencode` models disabled, so only free ones list.
-for (const models of [
-  { paid: { id: "paid", name: "Paid Model", cost: { input: 3 }, limit: { context: 200_000 } } },
-]) {
+for (const models of [{ paid: { id: "paid", name: "Paid Model", cost: { input: 3 }, limit: { context: 200_000 } } }]) {
   const name = Object.values(models)[0].name
 
   test(`providers: a Console sign-in without Go or workspace connections lists ${name} at once`, async ({
@@ -2726,9 +2724,7 @@ test("models: a Console workspace's provider picked on Providers opens its colla
   await expect(settings.getByRole("switch", { name: "Managed Gemini", exact: true })).toBeVisible()
 })
 
-test("roles: experiment enables Roles page to assign a subagent model with effort and reset it", async ({
-  page,
-}) => {
+test("roles: experiment enables Roles page to assign a subagent model with effort and reset it", async ({ page }) => {
   const patches: unknown[] = []
 
   const { settings } = await open(page, {

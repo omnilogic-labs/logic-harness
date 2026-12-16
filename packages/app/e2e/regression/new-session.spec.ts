@@ -4,6 +4,7 @@ import { timelinePresets } from "@opencode/session-ui/timeline/detail"
 import { draftHref, expectPath, holdRoute, NO_PROVIDER, project, provider, seed, sessionHref, T0 } from "../utils/app"
 import { mockOpenCodeServer } from "../utils/mock-server"
 import {
+  mockWorkspace,
   newSessionBaseBranch,
   newSessionLocation,
   newSessionWorktree,
@@ -33,6 +34,57 @@ const editor = (page: Page) => page.locator('[data-component="composer-editor"]'
 
 const submit = (page: Page) => page.locator('[data-action="composer-submit"]')
 
+test("department examples open editable skill drafts and send only the selected skill", async ({ page }) => {
+  const prompts: unknown[] = []
+  const examples = [
+    ["hr-interview", "Interview guide", "HR", "Plan an interview"],
+    ["design-storefront", "Storefront prototype", "Design", "Prototype a storefront"],
+    ["market-brief", "Market brief", "C-Suite", "Write a market brief"],
+    ["marketing-proofs", "Local campaign proofs", "Marketing", "Adapt a campaign for local audiences"],
+    ["dispatch-handoff", "Dispatch handoff", "Operations", "Plan a delivery handoff"],
+    ["sales-follow-up", "Follow-up email", "Sales", "Draft a follow-up email"],
+  ] as const
+
+  await mockWorkspace(page, {
+    name: "Workshop",
+    sessions: [],
+    seed: { usedProjects: { local: [] } },
+    skills: examples.map(([id, name]) => ({
+      id,
+      name,
+      path: `skill://${id}/SKILL.md`,
+      content: "Sample",
+      autoinvoke: false,
+    })),
+    onPrompt: ({ body }) => prompts.push(body),
+  })
+  await page.goto("/")
+  for (const [id, , team, task] of examples) {
+    await page.getByRole("button", { name: `${team} ${task}`, exact: true }).click()
+    await expect(editor(page)).toBeFocused()
+    await expect(editor(page).locator('[data-mention="skill"]')).toHaveText(`@${id}`)
+    await expect(editor(page)).toContainText("Try the example.")
+  }
+
+  await editor(page).press("End")
+  await page.keyboard.insertText(" Use a warm tone.")
+  await expect(editor(page)).toContainText("Use a warm tone.")
+  await expect(page.getByRole("region", { name: "Try an example" })).toHaveCount(0)
+  expect(prompts).toEqual([])
+
+  await submit(page).click()
+  await expect
+    .poll(() => prompts)
+    .toEqual([
+      expect.objectContaining({
+        text: expect.stringMatching(/^@sales-follow-up Try the example\..* Use a warm tone\.$/),
+        skills: [
+          { id: "sales-follow-up", name: "Follow-up email", mention: { start: 0, end: 16, text: "@sales-follow-up" } },
+        ],
+      }),
+    ])
+})
+
 test("new-session project picker and provider tip show keyboard focus", async ({ page }) => {
   await openDraft(page, { name: "DraftFocus", provider: NO_PROVIDER })
   await expect(page.getByRole("button", { name: "Session details", exact: true })).toHaveCount(0)
@@ -41,7 +93,7 @@ test("new-session project picker and provider tip show keyboard focus", async ({
 
   const tip = page.locator('[data-component="new-session-tip"]')
 
-  const connect = tip.getByRole("button", { name: /Connect to 75\+ providers/ })
+  const connect = tip.getByRole("button", { name: /Connect an AI account/ })
 
   const dismiss = tip.getByRole("button", { name: "Dismiss", exact: true })
 

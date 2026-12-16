@@ -164,6 +164,7 @@ function HomeLab(props: HomeArgs) {
     },
     session: {
       server: () => server.key,
+      skills: () => undefined,
       canCreate: () => visible().length > 0 && state.scenario !== "offline",
       showProjectName: () => !selected(),
       lookup: async (id) => records().find((record) => record.session.id === id),

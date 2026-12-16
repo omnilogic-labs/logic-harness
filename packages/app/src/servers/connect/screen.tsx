@@ -1,7 +1,8 @@
 import { lazy, Show, Suspense, type Component, type ComponentProps } from "solid-js"
 import { Button } from "@opencode/ui/button"
 import { TextInput } from "@opencode/ui/text-input"
-import { Wordmark } from "@opencode/ui/wordmark"
+import { Brand } from "@/brand"
+import { sameLoopbackServer } from "@/runtime/server/loopback"
 import { useLanguage } from "@/runtime/i18n/language"
 import { createServerConnectController } from "./controller"
 import { ConnectMethodSwitch } from "./method"
@@ -12,6 +13,10 @@ const PairingScanner = lazy(() => import("./scanner").then((module) => ({ defaul
 export function ConnectServerScreen(props: { url?: string } = {}) {
   // Read once: the screen leaves when the server it signs in to answers, so its address does not change while it shows.
   const form = createServerConnectController({ surface: "screen", target: { kind: "connect", url: props.url } })
+
+  // The local launcher shows a password at startup. Other servers can still pair by link or QR.
+  if (props.url && sameLoopbackServer(props.url, window.location.origin))
+    form.dispatch({ type: "method.changed", method: "password" })
 
   return <ConnectServerForm form={form} scanner={PairingScanner} />
 }
@@ -29,9 +34,7 @@ export function ConnectServerForm(props: {
   return (
     <main data-component="connect-server" aria-labelledby="server-connect-title">
       <div class="server-connect-content">
-        <div class="server-connect-brand" role="img" aria-label="OpenCode">
-          <Wordmark />
-        </div>
+        <Brand />
         <header>
           <h1 id="server-connect-title">{language.t("server.connect.title")}</h1>
           <p>
@@ -154,7 +157,7 @@ export function ConnectServerForm(props: {
           <Show when={view().draft.method === "link"}>
             <footer>
               <p>{language.t("server.connect.pair.link")}</p>
-              <code dir="ltr">opencode pair</code>
+              <code dir="ltr">desk pair</code>
             </footer>
           </Show>
         </Show>

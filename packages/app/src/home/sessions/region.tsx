@@ -24,6 +24,7 @@ export function HomeSessions(props: {
           onRevealLocations={props.sessions.location.sync}
           showProjectName={props.sessions.session.showProjectName()}
           server={server()}
+          skills={props.sessions.session.skills()}
           canCreateSession={props.sessions.session.canCreate()}
           searchValue={props.search.query.value()}
           searchPlaceholder={props.search.query.placeholder()}

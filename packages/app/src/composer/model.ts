@@ -172,6 +172,8 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
     if (adapter.working() || (options?.queue?.count() ?? 0) > 0)
       return language.t("ui.promptInput.placeholder.followUp", { slash: "/", at: "@" })
 
+    if (adapter.kind === "new-session") return language.t("desk.placeholder")
+
     return language.t("ui.promptInput.placeholder.normal", { slash: "/", at: "@" })
   }
 
@@ -426,16 +428,25 @@ export function createComposerModel(adapter: ComposerAdapter, options?: { queue?
     },
     secrets: {
       capture: () => {
-        const key = secretScopeKey(adapter.kind === "active-session" ? adapter.session().id : undefined, sdk().directory)
+        const key = secretScopeKey(
+          adapter.kind === "active-session" ? adapter.session().id : undefined,
+          sdk().directory,
+        )
 
         return [...composerSecrets.attached(key)]
       },
       clear: () => {
-        const key = secretScopeKey(adapter.kind === "active-session" ? adapter.session().id : undefined, sdk().directory)
+        const key = secretScopeKey(
+          adapter.kind === "active-session" ? adapter.session().id : undefined,
+          sdk().directory,
+        )
         composerSecrets.clearAttached(key)
       },
       restore: (items) => {
-        const key = secretScopeKey(adapter.kind === "active-session" ? adapter.session().id : undefined, sdk().directory)
+        const key = secretScopeKey(
+          adapter.kind === "active-session" ? adapter.session().id : undefined,
+          sdk().directory,
+        )
         composerSecrets.restore(key, items)
       },
     },

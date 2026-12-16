@@ -37,7 +37,7 @@ const REMOTE = ServerConnection.Key.make("navigation-preview-remote")
 /** One row in each state the layout has to read well in, titled by that state. */
 const SAMPLES = [
   { id: "working", status: "working", minutes: 0, branch: "dev", running: 2 },
-  { id: "approval", status: "approval", minutes: 2, branch: "sidebar-tests", worktree: "opencode-sidebar" },
+  { id: "approval", status: "approval", minutes: 2, branch: "sidebar-tests", worktree: "desk-sidebar" },
   { id: "unread", status: "unread", minutes: 14, branch: "dev", server: REMOTE },
   { id: "failed", status: "failed", minutes: 180, branch: "redirects" },
   { id: "pinned", status: "idle", minutes: 1440, branch: "dev", pinned: true },
@@ -126,7 +126,7 @@ export function NavigationLayoutDialog(props: { layout: RowLayout; onSave: (layo
       server: sample.server ?? LOCAL,
       title: language.t(sample.pinned ? "navigation.section.pinned" : `navigation.status.${sample.status}`),
       projectID: undefined,
-      directory: "/opencode",
+      directory: "/desk",
       worktree: "worktree" in sample ? sample.worktree : undefined,
       branch: sample.branch,
       parentID: undefined,

@@ -1,3 +1,4 @@
+import { markPath } from "../../components/mark"
 import { createUniqueId, type ComponentProps } from "solid-js"
 
 export function Wordmark(
@@ -9,7 +10,7 @@ export function Wordmark(
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 720 129"
+      viewBox="0 0 430 110"
       fill="none"
       classList={{
         [props.class ?? ""]: !!props.class,
@@ -26,44 +27,36 @@ export function Wordmark(
           >
             <path
               pathLength={props.outline ? 1 : undefined}
-              d="M55.3846 36.4286H18.4615V91.7143H55.3846V36.4286ZM73.8462 110.143H0V18H73.8462V110.143Z"
+              transform="translate(0 5)"
+              d={markPath}
+              fill={props.outline ? "none" : "var(--desk-mark, #eb4a1e)"}
             />
             <path
               pathLength={props.outline ? 1 : undefined}
-              d="M110.462 91.7143H147.385V36.4286H110.462V91.7143ZM165.846 110.143H110.462V128.571H92V18H165.846V110.143Z"
+              fill-rule="evenodd"
+              d="M122 6H158C190 6 208 24 208 55S190 104 158 104H122ZM143 24V86H157C176 86 186 76 186 55S176 24 157 24Z"
             />
             <path
               pathLength={props.outline ? 1 : undefined}
-              d="M258.846 73.2857H203.462V91.7143H258.846V110.143H185V18H258.846V73.2857ZM203.462 54.8571H240.385V36.4286H203.462V54.8571Z"
+              fill-rule="evenodd"
+              d="M284 72H234C235 84 241 91 252 91C259 91 264 88 266 83H284C281 97 269 106 251 106C228 106 214 91 214 67C214 44 229 28 250 28C273 28 284 44 284 65ZM234 59H265C264 49 259 43 250 43C241 43 235 49 234 59Z"
             />
             <path
               pathLength={props.outline ? 1 : undefined}
-              d="M332.385 36.4286H295.462V110.143H277V18H332.385V36.4286ZM350.846 110.143H332.385V36.4286H350.846V110.143Z"
+              d="M353 52H334C333 45 328 42 321 42C313 42 309 45 309 50C309 63 354 53 354 82C354 97 341 106 321 106C302 106 289 97 288 81H307C308 88 314 92 322 92C330 92 335 89 335 84C335 70 290 80 290 51C290 37 302 28 321 28C339 28 352 37 353 52Z"
             />
             <path
               pathLength={props.outline ? 1 : undefined}
-              d="M442.846 36.4286H387.462V91.7143H442.846V110.143H369V18H442.846V36.4286Z"
-            />
-            <path
-              pathLength={props.outline ? 1 : undefined}
-              d="M517.385 36.4286H480.462V91.7143H517.385V36.4286ZM535.846 110.143H462V18H535.846V110.143Z"
-            />
-            <path
-              pathLength={props.outline ? 1 : undefined}
-              d="M609.385 36.8571H572.462V92.1429H609.385V36.8571ZM627.846 110.571H554V18.4286H609.385V0H627.846V110.571Z"
-            />
-            <path
-              pathLength={props.outline ? 1 : undefined}
-              d="M664.462 36.4286V54.8571H701.385V36.4286H664.462ZM719.846 73.2857H664.462V91.7143H719.846V110.143H646V18H719.846V73.2857Z"
+              d="M362 6H382V60L405 30H428L400 62L430 104H406L386 76L382 81V104H362Z"
             />
           </g>
         </g>
       </g>
       <defs>
-        <mask id={mask} style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="129">
-          <rect width="720" height="129" fill={`url(#${maskGradient})`} />
+        <mask id={mask} style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="430" height="110">
+          <rect width="430" height="110" fill={`url(#${maskGradient})`} />
         </mask>
-        <linearGradient id={maskGradient} x1="360" y1="68" x2="360" y2="129" gradientUnits="userSpaceOnUse">
+        <linearGradient id={maskGradient} x1="215" y1="55" x2="215" y2="110" gradientUnits="userSpaceOnUse">
           <stop stop-color="white" stop-opacity="0.7" />
           <stop offset="1" stop-color="white" stop-opacity="0" />
         </linearGradient>
