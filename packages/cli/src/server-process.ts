@@ -2,6 +2,7 @@ export * as ServerProcess from "./server-process"
 
 import { NodeServices } from "@effect/platform-node"
 import { Service } from "@opencode/client/effect/service"
+import { OpenCode } from "@opencode/client/promise"
 import { LayerNode } from "@opencode/util/effect/layer-node"
 import { Global } from "@opencode/util/global"
 import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_VERSION } from "./version"
@@ -47,6 +48,8 @@ export const run = Effect.fnUntraced(function* (options: Options) {
 })
 
 const processEffect = Effect.fnUntraced(function* (options: Options) {
+  const browser = process.env.LOGIC_DESK_OPEN === "1"
+  delete process.env.LOGIC_DESK_OPEN
   const inherited = process.env.OPENCODE_PTY_HANDOFF
   delete process.env.OPENCODE_PTY_HANDOFF
   const handoff =
@@ -227,7 +230,10 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
       const url = HttpServer.formatAddress(server.address)
       console.log(options.mode === "stdio" ? JSON.stringify({ url }) : `server listening on ${url}`)
       if (foreground && !environmentPassword) console.log(`server password ${password}`)
-      if (foreground && process.env.LOGIC_DESK_OPEN === "1") yield* openUrl(url)
+      if (foreground && browser && !environmentPassword && hostname === "127.0.0.1") {
+        const target = yield* browserUrl(url, password)
+        yield* openUrl(target)
+      }
       return yield* options.mode === "service"
         ? server.shutdown
         : options.mode === "stdio"
@@ -236,6 +242,19 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
     }).pipe(Effect.annotateLogs({ role: "server" })),
   )
 })
+
+// Use the same one-use link as `desk pair`. If policy or startup blocks pairing, keep manual sign-in available.
+export function browserUrl(url: string, password: string) {
+  const client = OpenCode.make({
+    baseUrl: url,
+    headers: Service.headers({ url, auth: { type: "basic", username: "opencode", password } }),
+  })
+  return Effect.tryPromise((signal) => client.server.pair({ signal })).pipe(
+    Effect.timeout("5 seconds"),
+    Effect.map(({ code }) => new URL(`/auth/connect/${code}`, url).href),
+    Effect.orElseSucceed(() => url),
+  )
+}
 
 function serviceURL(hostname: string, port: number) {
   return `http://${hostname.includes(":") ? `[${hostname}]` : hostname}:${port}`

@@ -9,6 +9,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { brotliCompressSync } from "node:zlib"
+import { browserUrl } from "../src/server-process"
 import { WebUi } from "../src/services/web-ui"
 import { it } from "../../core/test/lib/effect"
 
@@ -78,24 +79,49 @@ describe("web UI", () => {
       expect(response.status).toBe(200)
       expect(yield* Effect.promise(() => response.json())).toHaveProperty("pid")
 
-      const pairing = yield* Effect.promise(() =>
-        fetch(new URL("/api/pair", origin), {
-          method: "POST",
-          headers: { authorization: `Basic ${btoa("opencode:secret")}` },
-        }).then((response) => response.json() as Promise<{ code: string }>),
-      )
+      const fallback = yield* browserUrl(origin, "invalid")
+      expect(fallback).toBe(origin)
+      const link = yield* browserUrl(origin, "secret")
+      expect(new URL(link).origin).toBe(origin)
+      expect(new URL(link).username).toBe("")
+      expect(new URL(link).password).toBe("")
       const redirect = yield* Effect.promise(() =>
-        fetch(new URL(`/auth/connect/${pairing.code}`, origin), {
+        fetch(link, {
           redirect: "manual",
           headers: { accept: "text/html" },
         }),
       )
       expect(redirect.status).toBe(302)
+      expect(redirect.headers.get("location")).toBe("/")
+      const reused = yield* Effect.promise(() => fetch(link, { headers: { accept: "text/html" } }))
+      expect(reused.status).toBe(401)
+      yield* Effect.promise(() => reused.arrayBuffer())
       const cookie = (redirect.headers.get("set-cookie") ?? "").split(";")[0]
       const authorized = yield* Effect.promise(() => fetch(new URL("/api/info", origin), { headers: { cookie } }))
       expect(authorized.status).toBe(200)
       yield* Effect.promise(() => authorized.arrayBuffer())
     }).pipe(Effect.provide(NodeFileSystem.layer)),
+  )
+
+  it.live("keeps manual sign-in when managed policy disables browser pairing", () =>
+    Effect.gen(function* () {
+      const server = yield* ServerProcess.start<never, never>({
+        hostname: "127.0.0.1",
+        port: 0,
+        password: "secret",
+        database: { path: ":memory:" },
+        models: { fetch: false },
+        config: {
+          directory: root,
+          project: false,
+          content: JSON.stringify({
+            policies: [{ action: "experimental.server.pair", resource: "*", effect: "deny" }],
+          }),
+        },
+      })
+      const origin = HttpServer.formatAddress(server.address)
+      expect(yield* browserUrl(origin, "secret")).toBe(origin)
+    }),
   )
 
   test("sends embedded brotli bytes as they are to browsers that accept them", async () => {

@@ -33,11 +33,12 @@ export LOGIC_HOME
 cd -- "$workspace"
 
 unset LOGIC_DESK_OPEN
-if [ -t 1 ] && [ "${LOGIC_OPEN_BROWSER:-1}" = 1 ] && [ -z "${WSL_DISTRO_NAME:-}" ] &&
-   { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || [ "$(uname -s)" = Darwin ]; }; then
+if [ -t 1 ] && [ "${LOGIC_OPEN_BROWSER:-1}" = 1 ] && [ -z "${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-}" ] &&
+   { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || [ "$(uname -s)" = Darwin ] ||
+     { [ -n "${WSL_DISTRO_NAME:-}" ] && [ -n "${WSL_INTEROP:-}" ]; }; }; then
   export LOGIC_DESK_OPEN=1
 fi
 
 printf 'Desk by Logic\nWorkspace: %s\n' "$PWD"
-echo "Open the local URL below and enter the server password. Press Ctrl+C to stop."
+echo "If Desk doesn’t open, visit the local URL below. Enter the server password if prompted. Press Ctrl+C to stop."
 exec "$root/desk" serve --hostname 127.0.0.1 --port "$port"
