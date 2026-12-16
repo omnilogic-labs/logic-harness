@@ -31,7 +31,7 @@ jobs:
             artifact: desk-windows
             bun: windows-x64-baseline
             archive: logic-desk-windows-x64.zip
-          - runner: macos-26
+          - runner: macos-15
             artifact: native-macos-arm64
             bun: darwin-aarch64
             archive: logic-desk-macos-arm64.zip
@@ -101,7 +101,7 @@ jobs:
   combine-mac:
     name: Combine both Mac builds into one download
     needs: build
-    runs-on: macos-26
+    runs-on: macos-26-intel
     permissions:
       contents: read
     timeout-minutes: 10
@@ -129,7 +129,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, macos-26-intel]
+        runner: [macos-15, macos-26-intel]
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
