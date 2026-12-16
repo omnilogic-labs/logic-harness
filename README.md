@@ -10,6 +10,8 @@ Desk is a local workspace for trying AI on everyday business tasks. Start with a
 
 [windows]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-windows-x64.zip
 [mac]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos.zip
+[mac-arm]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-arm64.zip
+[mac-intel]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-x64.zip
 [linux]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz
 
 Your computer may show the launcher as **Start Desk**. If Windows or macOS blocks Desk or warns about an unverified publisher, check with your IT team.
@@ -45,7 +47,7 @@ You can also type `@` in chat, select a skill from the menu and send **Try the e
 
 ### Compatibility and updates
 
-The downloads include the runtime. Windows requires x64. The Mac download automatically selects the native executable on Apple silicon or Intel. Linux requires x64 with glibc and AVX2, including compatible WSL2 installations. The Windows executable is unsigned. The Mac executables use ad hoc signatures and have no Apple notarization.
+The downloads include the runtime. Windows requires x64. The [combined Mac download][mac] selects the right build for your Mac when you open Desk. For a smaller download, choose [Apple silicon][mac-arm] or [Intel][mac-intel]. Linux requires x64 with glibc and AVX2, including compatible WSL2 installations. The Windows executable is unsigned. The Mac executables use ad hoc signatures and have no Apple notarization.
 
 Keep the extracted folder together. To update, stop Desk, extract the new download into a separate folder and start it. Refresh any open Desk tabs.
 
@@ -54,11 +56,15 @@ Keep the extracted folder together. To update, stop Desk, extract the new downlo
 Save the matching SHA-256 file beside the download. Open a terminal in that folder.
 
 - [Windows checksum][windows-sum] — In PowerShell, run `(Get-FileHash .\logic-desk-windows-x64.zip -Algorithm SHA256).Hash`. Compare the result with the first 64 characters in the checksum file, ignoring letter case.
-- [Mac checksum][mac-sum] — Run `shasum -a 256 -c logic-desk-macos.zip.sha256`.
+- [Combined Mac checksum][mac-sum] — Run `shasum -a 256 -c logic-desk-macos.zip.sha256`.
+- [Apple silicon checksum][mac-arm-sum] — Run `shasum -a 256 -c logic-desk-macos-arm64.zip.sha256`.
+- [Intel Mac checksum][mac-intel-sum] — Run `shasum -a 256 -c logic-desk-macos-x64.zip.sha256`.
 - [Linux checksum][linux-sum] — Run `sha256sum -c logic-desk-linux-x64.tar.gz.sha256`.
 
 [windows-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-windows-x64.zip.sha256
 [mac-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos.zip.sha256
+[mac-arm-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-arm64.zip.sha256
+[mac-intel-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-macos-x64.zip.sha256
 [linux-sum]: https://github.com/omnilogic-labs/logic-harness/releases/latest/download/logic-desk-linux-x64.tar.gz.sha256
 
 If the checksum fails, discard the download and try again.
@@ -88,9 +94,9 @@ bun run pack:desk
 LOGIC_MAC_ARCH=arm64 bun run pack:desk
 ```
 
-With both ZIPs and their checksums in `dist/`, run `./script/combine-desk-macos.sh` on macOS. The release workflow checks both executables’ architecture, signature and contents, then launches the combined download on Intel.
+With both ZIPs and their checksums in `dist/`, run `./script/combine-desk-macos.sh` on macOS. The release workflow checks both executables’ architecture, signature and contents, then launches the combined download on Intel. Each release includes all three Mac ZIPs and their checksums.
 
-To test the same ZIP on Apple silicon, run `gh workflow run logic-verify-mac.yml -f tag=v2.5.1-logic.3` with the release tag you want to check. For a successful dry run, add `-f run_id=RUN_ID` with its GitHub Actions run ID. This launch check runs separately from publication.
+To test both ZIPs that support Apple silicon, run `gh workflow run logic-verify-mac.yml -f tag=v2.5.1-logic.3` with the release tag you want to check. For a successful dry run, add `-f run_id=RUN_ID` with its GitHub Actions run ID. This launch check runs separately from publication.
 
 ### Use the terminal
 

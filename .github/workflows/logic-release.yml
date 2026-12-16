@@ -146,16 +146,24 @@ jobs:
       - &download
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: desk-*
+          pattern: "{desk-*,macos-*}"
           merge-multiple: true
           path: dist
       - &verify
-        name: Stage only the three expected archives and matching checksums
+        name: Stage only the five expected archives and matching checksums
         shell: bash
         working-directory: dist
         run: |
           mkdir ../release
-          for file in logic-desk-windows-x64.zip logic-desk-macos.zip logic-desk-linux-x64.tar.gz; do
+          archives=(
+            logic-desk-windows-x64.zip
+            logic-desk-macos-arm64.zip
+            logic-desk-macos-x64.zip
+            logic-desk-macos.zip
+            logic-desk-linux-x64.tar.gz
+          )
+          for file in "${archives[@]}"; do
+            echo "Checking $file"
             test -s "$file"
             sha256sum "$file" | diff -u "$file.sha256" -
             mv "$file" "$file.sha256" ../release/
@@ -185,7 +193,7 @@ jobs:
           Download Desk for your computer and extract the whole folder. Keep the folder together when you move it.
 
           - [**Windows**]($downloads/logic-desk-windows-x64.zip) — Double-click **Start Desk.cmd**.
-          - [**Mac**]($downloads/logic-desk-macos.zip) — Double-click **Start Desk.command**.
+          - [**Mac**]($downloads/logic-desk-macos.zip) — Double-click **Start Desk.command**. For a smaller download, choose [Apple silicon]($downloads/logic-desk-macos-arm64.zip) or [Intel]($downloads/logic-desk-macos-x64.zip).
           - [**Linux**]($downloads/logic-desk-linux-x64.tar.gz) — Run **./logic-desk**. If you see the older welcome screen, press **Ctrl+Shift+R**.
 
           Desk opens in your browser. Keep the terminal window open while you work.
