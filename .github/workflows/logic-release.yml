@@ -1,0 +1,145 @@
+name: Desk release
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Test Desk' || 'Release Desk' }} ${{ inputs.tag || github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version to build and test without publishing
+        type: string
+        required: true
+        default: v2.5.1-logic.3
+  push:
+    tags: ["v*-logic.*"]
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.created
+    name: Build and test ${{ matrix.archive }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            bun: windows-x64-baseline
+            archive: logic-desk-windows-x64.zip
+          - runner: macos-26
+            bun: darwin-aarch64
+            archive: logic-desk-macos-arm64.zip
+          - runner: macos-26-intel
+            bun: darwin-x64-baseline
+            archive: logic-desk-macos-x64.zip
+          - runner: ubuntu-24.04
+            bun: linux-x64
+            archive: logic-desk-linux-x64.tar.gz
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    env:
+      LOGIC_TAG: ${{ inputs.tag || github.ref_name }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      HUSKY: "0"
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - name: Preserve web asset symlinks and patch line endings on Windows
+        if: runner.os == 'Windows'
+        run: |
+          git config --global core.symlinks true
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Check release tag and read pinned Bun version
+        id: version
+        shell: bash
+        run: |
+          if [[ ! "$LOGIC_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-logic\.[0-9]+$ ]]; then
+            echo "Expected a Desk version like v2.5.1-logic.3" >&2
+            exit 1
+          fi
+          node -p '"bun=" + require("./package.json").packageManager.split("@")[1]' >> "$GITHUB_OUTPUT"
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-download-url: https://github.com/oven-sh/bun/releases/download/bun-v${{ steps.version.outputs.bun }}/bun-${{ matrix.bun }}.zip
+          no-cache: true
+
+      - run: bun install --frozen-lockfile
+      - run: bun run pack:desk
+      - name: Test the extracted CLI and browser launcher
+        run: node script/smoke-desk-release.mjs dist/${{ matrix.archive }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desk-${{ matrix.runner }}
+          path: |
+            dist/${{ matrix.archive }}
+            dist/${{ matrix.archive }}.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  dry-run:
+    name: Verify downloads without publishing
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - &download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: desk-*
+          merge-multiple: true
+          path: dist
+      - &verify
+        name: Stage only the four expected archives and matching checksums
+        shell: bash
+        working-directory: dist
+        run: |
+          mkdir ../release
+          for file in logic-desk-{windows-x64,macos-arm64,macos-x64}.zip logic-desk-linux-x64.tar.gz; do
+            test -s "$file"
+            sha256sum "$file" | diff -u "$file.sha256" -
+            mv "$file" "$file.sha256" ../release/
+          done
+
+  publish:
+    if: github.repository == 'omnilogic-labs/logic-harness' && github.event_name == 'push' && github.ref_type == 'tag' && github.event.created
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - *download
+      - *verify
+      # gh creates a draft, attaches every file, then publishes. Never replace existing assets.
+      - name: Publish a new Desk release
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GH_REPO/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --latest \
+            --title "Desk by Logic $GITHUB_REF_NAME" --notes-file - <<EOF
+          Each download includes the local browser app and the Desk CLI. Choose your platform, verify the matching SHA-256 checksum, and extract the whole folder.
+
+          - **Windows x64** • Open **Start Desk.cmd**. The Windows executable is unsigned.
+          - **Mac** • Choose **macos-arm64** for Apple silicon or **macos-x64** for Intel. Open **Start Desk.command**. These builds are not notarized by Apple.
+          - **Linux x64** • Run **./logic-desk**. If you see the older welcome screen, press **Ctrl+Shift+R**.
+
+          [Setup, verification and CLI instructions]($GITHUB_SERVER_URL/$GH_REPO/blob/$GITHUB_REF_NAME/README.md)
+          EOF
