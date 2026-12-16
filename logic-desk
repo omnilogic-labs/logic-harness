@@ -20,32 +20,18 @@ if [ "$port" -gt 65535 ]; then
   exit 2
 fi
 
-if [ -x "$root/libexec/desk" ]; then
-  set -- "$root/libexec/desk"
-else
-  if [ ! -d "$root/packages/cli/node_modules" ]; then
-    echo "In a source checkout, run bun install --frozen-lockfile first. In a download, keep the whole archive together." >&2
-    exit 1
-  fi
-  if [ ! -f "$root/packages/app/dist/index.html" ]; then
-    bun run --cwd "$root" build:desk
-  fi
-  # Resolve the CLI's normal Bun preload before changing into the drafts folder.
-  preload=$(cd "$root/packages/cli" && bun --no-env-file --config=/dev/null -p 'require.resolve("@opentui/solid/preload")')
-  set -- bun --no-env-file --config=/dev/null --preload="$preload" "$root/packages/cli/src/index.ts"
+if [ -f "$root/packages/app/package.json" ] && [ ! -f "$root/packages/app/dist/index.html" ]; then
+  bun run --cwd "$root" build:desk
 fi
 
 umask 077
 workspace=${LOGIC_WORKSPACE:-"$HOME/Logic Desk"}
 home=${LOGIC_HOME:-"$HOME/.local/share/logic-desk"}
 mkdir -p -- "$home" "$workspace"
-home=$(cd -- "$home" && pwd -P)
+LOGIC_HOME=$(cd -- "$home" && pwd -P)
+export LOGIC_HOME
 cd -- "$workspace"
 
-# Keep the fork's database, settings and temporary files separate from OpenCode.
-unset OPENCODE_PASSWORD OPENCODE_SERVER_PASSWORD OPENCODE_TEST_HOME OPENCODE_PTY_HANDOFF
-unset OPENCODE_CONFIG OPENCODE_CONFIG_DIR OPENCODE_CONFIG_CONTENT OPENCODE_SSH_ASKPASS_PORT
-export LOGIC_DESK_HOME="$home" OPENCODE_DB=desk.db OPENCODE_DISABLE_AUTOUPDATE=1
 unset LOGIC_DESK_OPEN
 if [ -t 1 ] && [ "${LOGIC_OPEN_BROWSER:-1}" = 1 ] && [ -z "${WSL_DISTRO_NAME:-}" ] &&
    { [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || [ "$(uname -s)" = Darwin ]; }; then
@@ -54,4 +40,4 @@ fi
 
 printf 'Desk by Logic\nWorkspace: %s\n' "$PWD"
 echo "Open the local URL below and enter the server password. Press Ctrl+C to stop."
-exec "$@" serve --hostname 127.0.0.1 --port "$port"
+exec "$root/desk" serve --hostname 127.0.0.1 --port "$port"

@@ -21,6 +21,12 @@ Use a recent **Linux x64** system with glibc and AVX2, including a compatible WS
 
 Press **Ctrl+C** in the terminal to stop Desk. Next time, open the extracted folder and run `./logic-desk`. Keep the folder together. To update, download the next Desk release into a new folder.
 
+## Use ChatGPT
+
+In **Settings → Providers**, find **OpenAI** and choose **Connect → Sign in with ChatGPT**. Review the request from **Desk by Logic** in your browser. If offered, allow Desk to use your plan. Return to Desk and choose an available OpenAI model.
+
+Eligible accounts can use this connection without an API key. Plan limits and workspace permissions apply. [OpenAI explains eligibility and usage controls](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites).
+
 ## Try a draft
 
 Start a new chat in an empty folder. Type `@`, **select** `@dispatch-handoff` from the menu and send **Try the example.** Ask “What changes if the last leg takes ten minutes longer?” Compare the arrival time with the delivery window.
@@ -48,6 +54,10 @@ bun run start
 ```
 
 The first start builds the web interface. Follow the same browser steps above. After editing or pulling UI changes, rebuild with `bun run build:desk` before starting again. To package the Linux download on Linux x64, run `bun run pack:desk`. The archive and checksum appear in `dist/`.
+
+## Use the terminal
+
+Both the download and the source checkout include `./desk`. Run `./desk --help` to see commands or `./desk --standalone` to open a terminal session with a private server. The terminal has its own profile in `~/.local/share/logic-desk/terminal`, so you can run it alongside the browser app. Connect your model provider in each profile you use.
 
 ## Local settings
 

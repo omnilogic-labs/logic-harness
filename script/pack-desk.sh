@@ -17,7 +17,7 @@ export OPENCODE_CHANNEL=logic OPENCODE_TARGET=linux-x64
 bun run --cwd packages/cli build --single --skip-install --outdir="$stage/build"
 
 mkdir -p "$stage/$name/libexec"
-cp logic-desk LICENSE README.md "$stage/$name/"
+cp logic-desk desk LICENSE README.md "$stage/$name/"
 cp "$stage/build/cli-linux-x64/bin/opencode" "$stage/$name/libexec/desk"
 tar -C "$stage" -czf "$stage/$name.tar.gz" "$name"
 mv "$stage/$name.tar.gz" dist/
