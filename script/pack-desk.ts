@@ -16,7 +16,11 @@ const targets = new Map([
   ["darwin-x64", { name: "macos-x64", target: "darwin-x64-baseline" }],
   ["win32-x64", { name: "windows-x64", target: "windows-x64-baseline" }],
 ])
-const platform = targets.get(host)
+const macArch = process.env.LOGIC_MAC_ARCH
+if (macArch !== undefined && (macArch !== "arm64" || host !== "darwin-x64"))
+  throw new Error("LOGIC_MAC_ARCH=arm64 is only supported on an Intel Mac")
+// The CLI builder gives OPENCODE_TARGET precedence over --single.
+const platform = targets.get(macArch === "arm64" ? "darwin-arm64" : host)
 if (!platform) throw new Error(`No native Desk build for ${host}`)
 if (process.platform === "linux" && (await $`getconf GNU_LIBC_VERSION`.quiet().nothrow()).exitCode !== 0)
   throw new Error("Build the Desk Linux archive on x86-64 Linux with glibc.")
