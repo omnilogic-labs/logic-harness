@@ -64,6 +64,6 @@ For example, run `LOGIC_PORT=4861 ./logic-desk` and open the address printed in 
 
 ## Credits
 
-Logic maintains Desk independently as a fork of [OpenCode v2.5.1](https://github.com/anomalyco/opencode/tree/v2.5.1). The OpenCode team has no affiliation with Desk. The underlying engine, developer tools and protocol retain OpenCode names for compatibility. Other language READMEs describe upstream OpenCode.
+Logic maintains Desk independently as a fork of [OpenCode v2.5.1](https://github.com/anomalyco/opencode/tree/v2.5.1). The OpenCode team has no affiliation with Desk. The underlying engine, developer tools and protocol retain OpenCode names for compatibility.
 
 The original [MIT license](LICENSE) and copyright notice are included. See **Settings → About → Third-party notices** in the app for additional credits.
