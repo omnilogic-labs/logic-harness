@@ -3,13 +3,17 @@ import { useThemes } from "../context/theme"
 import { useDialog } from "../ui/dialog"
 import { onCleanup } from "solid-js"
 
+// Preserve configuration IDs so existing themes and plugins continue to work.
+export const themeLabel = (name: string) =>
+  name === "opencode" ? "Desk" : name === "opencode-classic" ? "Desk Classic" : name
+
 /** `onClose` returns to the caller, e.g. Settings, instead of closing every dialog. */
 export function DialogThemeList(props: { onClose?: () => void }) {
   const themes = useThemes()
   const options = Object.keys(themes.all())
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+    .sort((a, b) => themeLabel(a).localeCompare(themeLabel(b), undefined, { sensitivity: "base" }))
     .map((value) => ({
-      title: value,
+      title: themeLabel(value),
       value: value,
     }))
   const dialog = useDialog()

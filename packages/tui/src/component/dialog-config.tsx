@@ -5,7 +5,7 @@ import { useThemes } from "../context/theme"
 import { useDialog, type DialogContext } from "../ui/dialog"
 import { DialogSelect, DialogSelectChoice } from "../ui/dialog-select"
 import { useToast } from "../ui/toast"
-import { DialogThemeList } from "./dialog-theme-list"
+import { DialogThemeList, themeLabel } from "./dialog-theme-list"
 
 type Setting = {
   title: string
@@ -34,6 +34,7 @@ export const settings: Setting[] = [
     path: ["theme", "name"],
     description: "Color theme used across the interface",
     default: "opencode",
+    format: (value) => themeLabel(String(value)),
     keywords: ["color scheme", "colors"],
     open: (dialog) =>
       dialog.replace(() => (
@@ -425,7 +426,7 @@ export function DialogConfig(props: { current?: string }) {
   }
   const values = (setting: Setting) =>
     setting.path.join(".") === "theme.name"
-      ? Object.keys(themes.all()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
+      ? Object.keys(themes.all()).sort((a, b) => themeLabel(a).localeCompare(themeLabel(b), undefined, { sensitivity: "base" }))
       : setting.values
   const display = (setting: Setting) => {
     const current = value(setting)

@@ -19,14 +19,12 @@ import {
 } from "./shared"
 
 const integrationPriority = new Map([
-  ["opencode-go", 0],
-  ["opencode", 1],
-  ["google-ai-plan", 2],
-  ["openai", 3],
-  ["anthropic", 4],
-  ["claude-agent", 5],
-  ["github-copilot", 6],
-  ["google", 7],
+  ["google-ai-plan", 0],
+  ["openai", 1],
+  ["anthropic", 2],
+  ["claude-agent", 3],
+  ["github-copilot", 4],
+  ["google", 5],
 ])
 
 export default Runtime.handler(

@@ -125,11 +125,7 @@ function findBinary(startDir) {
 
 const resolved = envPath || (fs.existsSync(cached) ? cached : findBinary(scriptDir))
 if (!resolved) {
-  console.error(
-    `It seems that your package manager failed to install the right ${command} CLI package. Try manually installing ` +
-      names.map((name) => `"${name}"`).join(" or ") +
-      " package",
-  )
+  console.error("Desk executable missing. Get the bundle at https://github.com/omnilogic-labs/logic-harness/releases.")
   process.exit(1)
 }
 run(resolved)

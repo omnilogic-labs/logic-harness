@@ -30,14 +30,14 @@ test("groups the CLI choices like /connect while keeping stable login IDs", () =
   ).toEqual([
     { value: "github", label: "GitHub", category: "MCP", connected: false },
     { value: "linear", label: "Linear", category: "MCP", connected: false },
-    { value: "opencode-go", label: "OpenCode Go", category: "Popular", connected: true },
-    { value: "opencode", label: "OpenCode Console", category: "Popular", connected: false },
     { value: "google-ai-plan", label: "Google AI Ultra plan", category: "Popular", connected: false },
     { value: "openai", label: "OpenAI", category: "Popular", connected: false },
     { value: "anthropic", label: "Anthropic", category: "Popular", connected: false },
     { value: "claude-agent", label: "Claude Agent", category: "Popular", connected: false },
     { value: "github-copilot", label: "GitHub Copilot", category: "Popular", connected: false },
     { value: "mistral", label: "Mistral", category: "Services", connected: false },
+    { value: "opencode", label: "OpenCode Console", category: "Services", connected: false },
+    { value: "opencode-go", label: "OpenCode Go", category: "Services", connected: true },
   ])
 })
 

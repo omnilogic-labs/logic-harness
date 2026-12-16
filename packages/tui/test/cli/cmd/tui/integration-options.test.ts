@@ -31,13 +31,13 @@ describe("integrationOptions", () => {
         }),
       ]).map((item) => item.id),
     ).toEqual([
-      "opencode",
-      "opencode-go",
       "openai",
       "anthropic",
       "claude-agent",
       "github-copilot",
       "mistral",
+      "opencode-go",
+      "opencode",
       "custom-z",
     ])
   })
