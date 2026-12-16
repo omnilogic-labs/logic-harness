@@ -17,6 +17,7 @@ import { Button } from "@opencode/ui/button"
 import { Switch } from "@opencode/ui/switch"
 import { Tabs } from "@opencode/ui/tabs"
 import { TruncatedText } from "@opencode/ui/truncated-text"
+import { skillGuide } from "@/product"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useData } from "@/runtime/server/current"
 import { useServerSDK } from "@/runtime/server/client"
@@ -384,7 +385,7 @@ export const SettingsExtensions: Component<{
                 <span class="settings-extension-heading text-13-medium">
                   {language.t("settings.extensions.availableAll")}
                 </span>
-                <ExternalLink class="settings-extension-link text-13-regular" href="https://opencode.ai/docs/skills">
+                <ExternalLink class="settings-extension-link text-13-regular" href={skillGuide}>
                   {language.t("settings.extensions.addSkills")}
                 </ExternalLink>
               </div>

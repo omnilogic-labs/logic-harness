@@ -14,6 +14,7 @@ import {
   type JSX,
   untrack,
 } from "solid-js"
+import { skillGuide } from "@/product"
 import { useLanguage } from "@/runtime/i18n/language"
 import { useMcpController } from "@/providers/connect/mcp"
 import { mcpRowView } from "@/providers/connect/mcp-machine"
@@ -138,10 +139,7 @@ const SharedSection: Component<{
           onClick={() => setOpen((value) => !value)}
         >
           <span class="settings-models-group-chevron">
-            <Icon
-              name="fill-triangle-down"
-              classList={{ "project-settings-shared-chevron": true, open: open() }}
-            />
+            <Icon name="fill-triangle-down" classList={{ "project-settings-shared-chevron": true, open: open() }} />
           </span>
           <span class="project-settings-shared-label">
             <span class="settings-models-group-title">{language.t("project.settings.extensions.shared")}</span>
@@ -509,7 +507,7 @@ export const ProjectSettingsExtensions: Component<{
                 kind="skills"
                 empty={projectSkills().length === 0}
                 action={
-                  <ExternalLink class="settings-extension-link" href="https://opencode.ai/docs/skills">
+                  <ExternalLink class="settings-extension-link" href={skillGuide}>
                     {language.t("settings.extensions.addSkills")}
                   </ExternalLink>
                 }
